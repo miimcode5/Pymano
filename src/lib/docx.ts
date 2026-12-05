@@ -190,19 +190,6 @@ export async function buildContractDocx(
         }),
       ],
     }),
-    new Paragraph({
-      bidirectional: true,
-      alignment: AlignmentType.RIGHT,
-      children: [
-        new TextRun({
-          text: 'این سند توسط پلتفرم پیمانو تولید شده است. تأیید الکترونیکی در پیمانو به‌معنای امضای دیجیتال دارای گواهی رسمی نیست و اعتبار حقوقی آن باید در حوزه قضایی مربوط بررسی شود.',
-          size: 15,
-          color: '8A8079',
-          font: FONT_BODY,
-          rightToLeft: true,
-        }),
-      ],
-    }),
   );
 
   const doc = new Document({
