@@ -1,0 +1,15 @@
+# PEYMANO edge functions — every call is verified by the user's JWT, and each
+# handler re-checks the caller's role and ownership server-side.
+project_id = "peymano"
+
+[functions.create-invitation]
+verify_jwt = true
+
+[functions.submit-verification]
+verify_jwt = true
+
+[functions.review-verification]
+verify_jwt = true
+
+[functions.sign-contract]
+verify_jwt = true

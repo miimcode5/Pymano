@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>پیمانو</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // GitHub Pages SPA fallback. Store the requested path and bounce to the app.
+      (function () {
+        var segmentCount = 1 // repository name segment: /Pymano/
+        var location = window.location
+        var parts = location.pathname.split('/').filter(Boolean)
+        var repo = parts.shift() || 'Pymano'
+        var rest = parts.join('/')
+        var search = location.search || ''
+        var hash = location.hash || ''
+        window.sessionStorage.setItem('peymano:redirect', '/' + rest + search + hash)
+        window.location.replace('/' + repo + '/')
+      })()
+    </script>
+    <style>
+      body { background: #100f0e; color: #f7f4f1; font-family: Tahoma, sans-serif; display: grid; place-items: center; height: 100vh; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <p>در حال انتقال به پیمانو…</p>
+  </body>
+</html>
