@@ -52,10 +52,17 @@ export default function AdminVerifications() {
     try {
       const data = await adminVerificationQueue(filter);
       setRows(data as unknown as QueueRow[]);
+    } catch (err) {
+      setRows([]);
+      push({
+        kind: 'error',
+        title: 'بارگذاری صف بررسی ناموفق',
+        description: err instanceof Error ? err.message : undefined,
+      });
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, push]);
 
   useEffect(() => {
     load();

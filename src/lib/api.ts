@@ -300,13 +300,25 @@ export async function adminStats() {
 export async function adminVerificationQueue(status?: string) {
   let query = supabase
     .from('verification_requests')
-    .select('*, profiles:user_id(id, email, first_name, last_name)')
+    .select('*')
     .order('submitted_at', { ascending: false, nullsFirst: false })
     .limit(100);
   if (status && status !== 'all') query = query.eq('status', status);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data ?? [];
+
+  const rows = (data ?? []) as unknown as { user_id: string }[];
+  const ids = [...new Set(rows.map((r) => r.user_id).filter(Boolean))];
+  if (!ids.length) return rows;
+
+  // There is no FK from verification_requests.user_id to profiles, so PostgREST
+  // cannot embed the profile — join on the client instead.
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, email, first_name, last_name')
+    .in('id', ids);
+  const byId = new Map((profiles ?? []).map((p) => [p.id, p]));
+  return rows.map((row) => ({ ...row, profiles: byId.get(row.user_id) ?? null }));
 }
 
 export async function adminReview(requestId: string, decision: 'approved' | 'rejected' | 'resubmission_required', reason: string) {
@@ -327,13 +339,28 @@ export async function adminSetRole(userId: string, role: string | null) {
 export async function adminUsers(search?: string) {
   let query = supabase
     .from('profiles')
-    .select('*, admin_roles(role)')
+    .select('*')
     .order('created_at', { ascending: false })
     .limit(100);
   if (search?.trim()) query = query.or(`email.ilike.%${search}%,first_name.ilike.%${search}%,last_name.ilike.%${search}%`);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data ?? [];
+
+  const rows = data ?? [];
+  if (!rows.length) return rows;
+
+  // Same here: admin_roles has no FK to profiles, so the embed fails — join manually.
+  const { data: roles } = await supabase
+    .from('admin_roles')
+    .select('user_id, role')
+    .in('user_id', rows.map((r) => r.id));
+  const byId = new Map<string, { role: string }[]>();
+  for (const row of roles ?? []) {
+    const list = byId.get(row.user_id) ?? [];
+    list.push({ role: row.role });
+    byId.set(row.user_id, list);
+  }
+  return rows.map((row) => ({ ...row, admin_roles: byId.get(row.id) ?? [] }));
 }
 
 export async function adminAuditLogs() {

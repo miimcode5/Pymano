@@ -44,10 +44,17 @@ export default function AdminUsers() {
     try {
       const data = await adminUsers(search);
       setRows(data as unknown as Row[]);
+    } catch (err) {
+      setRows([]);
+      push({
+        kind: 'error',
+        title: 'بارگذاری کاربران ناموفق',
+        description: err instanceof Error ? err.message : undefined,
+      });
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, push]);
 
   const loadTemplates = useCallback(async () => {
     const { data } = await supabase.from('contract_templates').select('*').order('sort_order');
