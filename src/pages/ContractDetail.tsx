@@ -39,6 +39,7 @@ import {
 } from '@/lib/api';
 import { CONTRACT_STATUS, CONSENT_VERSION, INVITATION_TTL_HOURS, PARTY_ROLE_LABELS } from '@/lib/constants';
 import { buildContractDocx, downloadBlob } from '@/lib/docx';
+import { notifyContractSms } from '@/lib/sms';
 import { BUCKETS, supabase } from '@/lib/supabase';
 import type { Contract, ContractEvent, ContractInvitation, ContractParty, ContractPayload, ContractSignature, ContractVersion } from '@/lib/types';
 import { daysLeft, declarationText, faDate, faDateTime, faNum, formatMoney, normalizeFaName, relativeTime } from '@/lib/utils';
@@ -162,6 +163,11 @@ export default function ContractDetail() {
     Boolean(currentVersion) &&
     !currentVersion?.is_locked;
 
+  const notifySms = async (kind: 'invitation' | 'signed' | 'completed') => {
+    if (!id) return;
+    void notifyContractSms(id, kind);
+  };
+
   const createLink = async () => {
     if (!id) return;
     setInviteLoading(true);
@@ -176,6 +182,7 @@ export default function ContractDetail() {
       setNewInvite({ token: res.token, expires_at: res.expires_at });
       await load();
       push({ kind: 'success', title: 'لینک دعوت ساخته شد', description: 'لینک را برای طرف دوم ارسال کنید.' });
+      await notifySms('invitation');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ساخت لینک دعوت ناموفق بود.');
     } finally {
@@ -198,6 +205,7 @@ export default function ContractDetail() {
         title: res.completed ? 'قرارداد نهایی شد' : 'تأیید شما ثبت شد',
         description: res.completed ? 'هر دو طرف همان نسخه را تأیید کردند.' : 'در انتظار تأیید طرف دیگر هستید.',
       });
+      await notifySms(res.completed ? 'completed' : 'signed');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ثبت تأیید ناموفق بود.');
     } finally {

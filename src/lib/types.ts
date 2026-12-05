@@ -25,6 +25,7 @@ export interface Profile {
   first_name: string | null;
   last_name: string | null;
   phone: string | null;
+  phone_verified_at?: string | null;
   login_phone?: string | null;
   city: string | null;
   avatar_seed: string;
