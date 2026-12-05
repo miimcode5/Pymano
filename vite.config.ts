@@ -13,9 +13,7 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 1200,
   },
-  server: { host: '0.0.0.0', port: 5173 },
-  test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
-  },
+  // The sandbox proxies the dev server under a dynamic *.e2b.app host.
+  server: { host: '0.0.0.0', port: 5173, allowedHosts: true },
+  preview: { host: '0.0.0.0', port: 4173, allowedHosts: true },
 } as never)

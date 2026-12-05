@@ -6,9 +6,9 @@
     <title>پیمانو | سامانه ساخت قرارداد و احراز هویت</title>
     <meta name="description" content="پیمانو؛ ساخت قرارداد طراحی، احراز هویت طرفین، امضای الکترونیکی و دریافت نسخه نهایی PDF و DOCX." />
     <meta name="theme-color" content="#100F0E" />
-    <link rel="icon" href="%BASE_URL%logo/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate icon" href="%BASE_URL%logo/favicon.ico" />
-    <link rel="apple-touch-icon" href="%BASE_URL%logo/icon-180.png" />
+    <link rel="icon" href="/logo/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/logo/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo/icon-180.png" />
     <meta property="og:title" content="پیمانو | سامانه ساخت قرارداد و احراز هویت" />
     <meta property="og:description" content="قرارداد حرفه‌ای بسازید، هویت طرفین را احراز کنید و نسخه امضاشده را دریافت کنید." />
     <meta property="og:type" content="website" />
@@ -16,16 +16,14 @@
   <body>
     <div id="root"></div>
     <script>
-      // GitHub Pages SPA fallback: 404.html redirects to /Pymano/?/original-path
+      // GitHub Pages SPA fallback: 404.html stores the requested path, we restore it.
       (function () {
         var redirect = window.sessionStorage.getItem('peymano:redirect')
         if (!redirect) return
         window.sessionStorage.removeItem('peymano:redirect')
         var base = '%BASE_URL%'
-        var target = redirect.replace(/^\//, '')
-        var url = base + (target.indexOf(base.replace(/^\//, '')) === 0 ? target.slice(base.replace(/^\//, '').length) : target)
-        window.history.replaceState(null, '', base + target)
-        void url
+        var relative = String(redirect).replace(/^\/+/, '')
+        window.history.replaceState(null, '', base + relative)
       })()
     </script>
     <script type="module" src="/src/main.tsx"></script>
