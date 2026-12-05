@@ -1,0 +1,57 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90m/home/runner/work/Pymano/Pymano[39m
+
+ [32m✓[39m src/lib/__tests__/contracts.test.ts[2m > [22mcontract drafting rules[2m > [22mseeds the owner details from the profile
+ [32m✓[39m src/lib/__tests__/contracts.test.ts[2m > [22mcontract drafting rules[2m > [22maccepts a fully completed contract
+ [32m✓[39m src/lib/__tests__/contracts.test.ts[2m > [22mcontract drafting rules[2m > [22mreports each missing requirement with its wizard step
+ [32m✓[39m src/lib/__tests__/contracts.test.ts[2m > [22mcontract drafting rules[2m > [22mrejects a deposit larger than the total amount
+ [32m✓[39m src/lib/__tests__/contracts.test.ts[2m > [22mcontract drafting rules[2m > [22mcomputes what is still unscheduled
+ [32m✓[39m src/lib/__tests__/contracts.test.ts[2m > [22mcontract drafting rules[2m > [22mfalls back to the generic template for unknown slugs
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcontract status machine[2m > [22mkeeps frozen statuses untouched
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcontract status machine[2m > [22mwaits for the second party while they are unverified
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcontract status machine[2m > [22mmoves to review while a verification is submitted
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcontract status machine[2m > [22mis ready for signature once both parties are approved
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcontract status machine[2m > [22mis partially approved after one signature
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcontract status machine[2m > [22mcompletes only with both signatures on the current version
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcanonical contract payload[2m > [22mis stable for identical data and includes only enabled clauses
+ [32m✓[39m src/lib/__tests__/flow.test.ts[2m > [22mcanonical contract payload[2m > [22mchanges when the version changes
+[90mstderr[2m | src/lib/__tests__/backend.test.ts
+[22m[39m⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+
+ [32m✓[39m src/lib/__tests__/crypto.test.ts[2m > [22mhashing and tokens[2m > [22mmatches the FIPS SHA-256 vector for "abc"
+ [32m✓[39m src/lib/__tests__/crypto.test.ts[2m > [22mhashing and tokens[2m > [22mhashes unicode payloads deterministically
+ [32m✓[39m src/lib/__tests__/crypto.test.ts[2m > [22mhashing and tokens[2m > [22mproduces hex tokens of the requested byte length
+ [32m✓[39m src/lib/__tests__/crypto.test.ts[2m > [22mhashing and tokens[2m > [22mbuilds a four-part challenge phrase with a 3×2 digit block
+ [32m✓[39m src/lib/__tests__/format.test.ts[2m > [22mPersian formatting helpers[2m > [22mconverts latin digits to Persian digits
+ [32m✓[39m src/lib/__tests__/format.test.ts[2m > [22mPersian formatting helpers[2m > [22mnormalises Persian and Arabic digits back to latin
+ [32m✓[39m src/lib/__tests__/format.test.ts[2m > [22mPersian formatting helpers[2m > [22mrenders money with the correct unit
+ [32m✓[39m src/lib/__tests__/format.test.ts[2m > [22mPersian formatting helpers[2m > [22mformats a media duration as mm:ss in Persian digits
+ [32m✓[39m src/lib/__tests__/format.test.ts[2m > [22mPersian formatting helpers[2m > [22mbuilds initials and short hashes safely
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Failed Suites 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/lib/__tests__/backend.test.ts[2m [ src/lib/__tests__/backend.test.ts ][22m
+[31m[1mError[22m: Node.js detected but native WebSocket not found.
+
+Suggested solution: Ensure you are running Node.js 22+ or provide a WebSocket implementation via the transport option.[39m
+[90m [2m❯[22m Function.getWebSocketConstructor node_modules/@supabase/realtime-js/src/lib/websocket-factory.ts:[2m159:11[22m[39m
+[90m [2m❯[22m RealtimeClient._initializeOptions node_modules/@supabase/realtime-js/src/RealtimeClient.ts:[2m826:63[22m[39m
+[90m [2m❯[22m new RealtimeClient node_modules/@supabase/realtime-js/src/RealtimeClient.ts:[2m293:39[22m[39m
+[90m [2m❯[22m SupabaseClient._initRealtimeClient node_modules/@supabase/supabase-js/src/SupabaseClient.ts:[2m712:12[22m[39m
+[90m [2m❯[22m new SupabaseClient node_modules/@supabase/supabase-js/src/SupabaseClient.ts:[2m389:26[22m[39m
+[90m [2m❯[22m Module.createClient node_modules/@supabase/supabase-js/src/index.ts:[2m67:10[22m[39m
+[36m [2m❯[22m src/lib/supabaseBackend.ts:[2m35:41[22m[39m
+    [90m 33| [39m[35mconst[39m [33mCONFIGURED[39m [33m=[39m [33mBoolean[39m([33mSUPABASE_URL[39m [33m&&[39m [33mSUPABASE_ANON_KEY[39m)
+    [90m 34| [39m
+    [90m 35| [39m[35mexport[39m [35mconst[39m supabase[33m:[39m [33mSupabaseClient[39m [33m=[39m [34mcreateClient[39m(
+    [90m   | [39m                                        [31m^[39m
+    [90m 36| [39m  [33mCONFIGURED[39m [33m?[39m [33mSUPABASE_URL[39m [33m:[39m [32m'https://demo-mode.invalid'[39m[33m,[39m
+    [90m 37| [39m  [33mCONFIGURED[39m [33m?[39m [33mSUPABASE_ANON_KEY[39m [33m:[39m [32m'demo-mode-public-anon-key'[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m   Start at [22m 18:07:37
+[2m   Duration [22m 696ms[2m (transform 275ms, setup 0ms, collect 240ms, tests 26ms, environment 1ms, prepare 586ms)[22m
+
