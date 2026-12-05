@@ -1,0 +1,14 @@
+attempt 0: HTTP 200 https://miimcode5.github.io/Pymano/?smoke=1796494663556
+  wait 0: در حال بارگذاری…
+home text: پیمانو خانه ساخت قرارداد قالب‌ها احراز هویت سوالات متداول ورود ثبت‌نام سامانه قرارداد طراحی و احراز هویت سازنده قرارداد طراحی حرفه‌ای، امن و قابل استناد در پیمانو قرارداد همکاری خود را در چند دقیقه بسازید، هویت طرفین را با مدرک و ویدیو احراز کنید و نسخه نهایی امضاشده را با خروجی PDF و DOCX دریافت کن
+login text: حالت نمایشی: داده‌ها فقط در همین مرورگر ذخیره می‌شوند. برای اتصال به Supabase متغیرهای محیطیVITE_SUPABASE_URLوVITE_SUPABASE_ANON_KEYرا تنظیم کنید. پیمانو قرارداد و احراز هویت قرارداد طراحی خود را با ا
+deep link https://miimcode5.github.io/Pymano/auth/login: حالت نمایشی: داده‌ها فقط در همین مرورگر ذخیره می‌شوند. برای اتصال به Supabase متغیرهای محیطیVITE_SUPABASE_URLوVITE_SUPABASE_ANON_KEYرا تنظیم کنید. پیمانو قرارداد و احراز هویت قرارداد طراحی خود را با ا
+OK: live app rendered
+
+bad responses:
+HTTP 404 https://miimcode5.github.io/Pymano/auth/login
+HTTP 404 https://miimcode5.github.io/Pymano/contracts/not-a-real-id
+
+console/network errors:
+Failed to load resource: the server responded with a status of 404 ()
+Failed to load resource: the server responded with a status of 404 ()
