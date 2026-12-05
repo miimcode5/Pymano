@@ -1,14 +1,14 @@
-import { LayoutTemplate, Search, ShieldCheck, UserCog, Users } from 'lucide-react';
+import { LayoutTemplate, Search, ShieldCheck, Smartphone, UserCog, Users } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ConfirmDialog, Modal, useToast } from '@/components/ui/feedback';
 import { EmptyState, PageHeader, Tabs } from '@/components/ui/display';
 import { Badge, Button, Card, Field, Input, Select, Spinner, Switch, Textarea } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
-import { adminSetRole, adminUsers } from '@/lib/api';
+import { adminSetLoginPhone, adminSetRole, adminUsers } from '@/lib/api';
 import { ADMIN_ROLE_LABELS } from '@/lib/constants';
 import { supabase } from '@/lib/supabase';
 import type { ContractTemplate } from '@/lib/types';
-import { faDate, faNum } from '@/lib/utils';
+import { faDate, faNum, prettyPhone } from '@/lib/utils';
 
 type Row = {
   id: string;
@@ -16,6 +16,7 @@ type Row = {
   first_name: string | null;
   last_name: string | null;
   phone: string | null;
+  login_phone?: string | null;
   created_at: string;
   identity_status: string;
   admin_roles?: { role: string }[];
@@ -34,6 +35,9 @@ export default function AdminUsers() {
   const [saving, setSaving] = useState(false);
   const [roleTarget, setRoleTarget] = useState<Row | null>(null);
   const [role, setRole] = useState('verification_reviewer');
+  const [phoneTarget, setPhoneTarget] = useState<Row | null>(null);
+  const [phoneDraft, setPhoneDraft] = useState('');
+  const [savingPhone, setSavingPhone] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -67,6 +71,25 @@ export default function AdminUsers() {
       await loadUsers();
     } catch (err) {
       push({ kind: 'error', title: 'ثبت نقش ناموفق', description: err instanceof Error ? err.message : undefined });
+    }
+  };
+
+  const saveLoginPhone = async () => {
+    if (!phoneTarget) return;
+    setSavingPhone(true);
+    try {
+      await adminSetLoginPhone(phoneTarget.id, phoneDraft);
+      push({
+        kind: 'success',
+        title: phoneDraft.trim() ? 'شماره ورود مدیر ثبت شد' : 'شماره ورود حذف شد',
+        description: phoneDraft.trim() ? 'این مدیر می‌تواند با شماره موبایل و رمز عبور وارد دروازه شود.' : undefined,
+      });
+      setPhoneTarget(null);
+      await loadUsers();
+    } catch (err) {
+      push({ kind: 'error', title: 'ثبت شماره ورود ناموفق', description: err instanceof Error ? err.message : undefined });
+    } finally {
+      setSavingPhone(false);
     }
   };
 
@@ -164,7 +187,14 @@ export default function AdminUsers() {
                             <p className="text-[12px] text-ink">{[row.first_name, row.last_name].filter(Boolean).join(' ') || 'بدون نام'}</p>
                             <p className="text-[10px] text-ink-muted" dir="ltr">{row.email}</p>
                           </td>
-                          <td className="px-4 py-2.5 text-[10px] text-ink-secondary num" dir="ltr">{row.phone ?? '—'}</td>
+                          <td className="px-4 py-2.5">
+                            <p className="text-[10px] text-ink-secondary num" dir="ltr">{prettyPhone(row.login_phone ?? row.phone)}</p>
+                            {row.login_phone && (
+                              <span className="mt-1 inline-flex items-center gap-1 text-[9px] text-ok">
+                                <Smartphone className="size-2.5" /> ورود مدیر
+                              </span>
+                            )}
+                          </td>
                           <td className="px-4 py-2.5">
                             <Badge tone={row.identity_status === 'approved' ? 'success' : 'neutral'}>{row.identity_status}</Badge>
                           </td>
@@ -186,6 +216,19 @@ export default function AdminUsers() {
                                 >
                                   نقش
                                 </Button>
+                                {adminRow && (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    leftIcon={<Smartphone className="size-3.5" />}
+                                    onClick={() => {
+                                      setPhoneTarget(row);
+                                      setPhoneDraft(row.login_phone ? prettyPhone(row.login_phone) : '');
+                                    }}
+                                  >
+                                    شماره ورود
+                                  </Button>
+                                )}
                                 {adminRow && (
                                   <Button size="sm" variant="ghost" onClick={() => removeRole(row)}>
                                     حذف
@@ -255,6 +298,42 @@ export default function AdminUsers() {
             <option value="support_admin">پشتیبانی</option>
           </Select>
         </Field>
+      </Modal>
+
+      <Modal
+        open={Boolean(phoneTarget)}
+        onClose={() => setPhoneTarget(null)}
+        title="شماره ورود به پنل مدیریت"
+        description={phoneTarget ? [phoneTarget.first_name, phoneTarget.last_name].filter(Boolean).join(' ') || phoneTarget.email : undefined}
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setPhoneTarget(null)}>انصراف</Button>
+            <Button loading={savingPhone} onClick={saveLoginPhone} leftIcon={<Smartphone className="size-4" />}>
+              ذخیره شماره
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <Field
+            label="شماره موبایل"
+            hint="با ۰۹ یا +98 وارد کنید. برای حذف دسترسی ورود با شماره، فیلد را خالی بگذارید."
+          >
+            <Input
+              dir="ltr"
+              inputMode="tel"
+              className="text-left num"
+              placeholder="0912 123 4567"
+              value={phoneDraft}
+              onChange={(e) => setPhoneDraft(e.target.value)}
+            />
+          </Field>
+          <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-[10px] leading-6 text-ink-muted">
+            بعد از ثبت، این مدیر می‌تواند در دروازه مدیریت با همین شماره و همان رمز عبور حساب خود وارد شود. رمز
+            عبور تغییر نمی‌کند و شماره فقط برای ورود استفاده می‌شود؛ بررسی رمز در سرور انجام می‌گیرد.
+          </p>
+        </div>
       </Modal>
 
       <Modal
