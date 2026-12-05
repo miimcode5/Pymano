@@ -1,4 +1,4 @@
-import { BarChart3, FileSignature, LogOut, Settings2, ShieldCheck, Users } from 'lucide-react';
+import { BarChart3, BellRing, FileSignature, LogOut, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Brand } from '@/components/brand/Brand';
 import { PixelAvatar } from '@/components/ui/display';
@@ -13,6 +13,7 @@ export const ADMIN_NAV = [
   { to: '/admin/verifications', label: 'احراز هویت', icon: ShieldCheck },
   { to: '/admin/contracts', label: 'قراردادها', icon: FileSignature },
   { to: '/admin/users', label: 'کاربران و قالب‌ها', icon: Users },
+  { to: '/admin/notifications', label: 'اعلان‌ها در روبیکا', icon: BellRing },
   { to: '/admin/settings', label: 'تنظیمات و گزارش‌ها', icon: Settings2 },
 ];
 

@@ -7,6 +7,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import AdminContracts from '@/pages/admin/AdminContracts';
 import AdminLogin from '@/pages/admin/AdminLogin';
+import AdminNotifications from '@/pages/admin/AdminNotifications';
 import AdminOverview from '@/pages/admin/AdminOverview';
 import AdminSettings from '@/pages/admin/AdminSettings';
 import AdminUsers from '@/pages/admin/AdminUsers';
@@ -78,6 +79,7 @@ export default function App() {
             >
               <Route index element={<AdminOverview />} />
               <Route path="verifications" element={<AdminVerifications />} />
+              <Route path="notifications" element={<AdminNotifications />} />
               <Route path="contracts" element={<AdminContracts />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
