@@ -61,11 +61,24 @@ type ApiResult = {
   data: Record<string, unknown> | null;
   error?: string;
   httpStatus: number;
+  rawStatus?: string;
+  rawBody?: string;
 };
 
-async function rubika(token: string, method: string, payload: Record<string, unknown> = {}): Promise<ApiResult> {
+/**
+ * Tokens are pasted by hand out of a Rubika chat, so they often carry a
+ * trailing newline, quotes or invisible bidi/zero-width marks. Strip those
+ * before the token touches the URL.
+ */
+const sanitizeToken = (value: string) =>
+  value
+    .replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g, '')
+    .replace(/[\s"'`]/g, '')
+    .trim();
+
+async function callRubika(segment: string, method: string, payload: Record<string, unknown>): Promise<ApiResult> {
   try {
-    const res = await fetch(`${RUBIKA_BASE}/${encodeURIComponent(token)}/${method}`, {
+    const res = await fetch(`${RUBIKA_BASE}/${segment}/${method}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -86,6 +99,8 @@ async function rubika(token: string, method: string, payload: Record<string, unk
       ok,
       data: (parsed?.data as Record<string, unknown>) ?? parsed,
       httpStatus: res.status,
+      rawStatus: status || undefined,
+      rawBody: raw.slice(0, 300),
       error: ok
         ? undefined
         : String(parsed?.dev_message ?? parsed?.status ?? `http_${res.status}`).slice(0, 300),
@@ -98,6 +113,25 @@ async function rubika(token: string, method: string, payload: Record<string, unk
       error: err instanceof Error ? err.message.slice(0, 300) : 'network_error',
     };
   }
+}
+
+async function rubika(token: string, method: string, payload: Record<string, unknown> = {}): Promise<ApiResult> {
+  const clean = sanitizeToken(token);
+
+  // The documented form puts the token straight into the path, so try that
+  // first; only escape it if the raw form fails (a token containing `/` or `?`
+  // would otherwise break the URL).
+  const first = await callRubika(clean, method, payload);
+  if (first.ok) return { ...first, rawStatus: first.rawStatus, rawBody: first.rawBody };
+
+  const encoded = encodeURIComponent(clean);
+  if (encoded !== clean) {
+    const second = await callRubika(encoded, method, payload);
+    if (second.ok) return second;
+    return { ...second, error: `${first.error} (raw) / ${second.error} (encoded)` };
+  }
+
+  return first;
 }
 
 /** Rubika renders plain text; keep lines short and never send an empty body. */
@@ -312,8 +346,24 @@ Deno.serve(async (req) => {
   if (!auth.ok) return json({ ok: false, error: auth.error }, auth.error === 'forbidden' ? 403 : 401);
 
   if (action === 'validate') {
-    const candidate = String(body.token ?? '').trim();
+    const candidate = sanitizeToken(String(body.token ?? ''));
     if (!candidate) return json({ ok: false, error: 'missing_token' }, 400);
+
+    // A Rubika bot token is short, printable ASCII. Catch a pasted label or a
+    // half-copied token here instead of blaming Rubika for it.
+    const nonAscii = /[^\x21-\x7E]/.test(candidate);
+    if (nonAscii || candidate.length < 8) {
+      return json({
+        ok: false,
+        error: 'token_malformed',
+        detail: {
+          httpStatus: 0,
+          status: 'LOCAL_CHECK',
+          body: nonAscii ? 'token_contains_non_ascii' : 'token_too_short',
+          tokenLength: candidate.length,
+        },
+      });
+    }
     const res = await rubika(candidate, 'getMe');
     const info = (res.data ?? {}) as Record<string, unknown>;
     const bot = (info.bot ?? info) as Record<string, unknown>;
@@ -323,6 +373,14 @@ Deno.serve(async (req) => {
       bot: {
         title: bot.title ?? bot.bot_title ?? null,
         username: bot.username ?? null,
+      },
+      // Surfaced in the panel so a rejected token can be diagnosed without
+      // guessing: Rubika's own status/dev_message and the HTTP code.
+      detail: {
+        httpStatus: res.httpStatus,
+        status: res.rawStatus ?? null,
+        body: res.rawBody ?? null,
+        tokenLength: candidate.length,
       },
     });
   }
