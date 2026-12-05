@@ -97,7 +97,7 @@ export default function ContractPrint() {
       </div>
 
       <div className="mx-auto max-w-4xl px-3 py-6 print:p-0">
-        <div className="overflow-hidden rounded-lg bg-white p-2 shadow-2xl print:shadow-none">
+        <div className="overflow-hidden rounded-lg bg-white p-2 shadow-2xl print:overflow-visible print:bg-transparent print:p-0 print:shadow-none">
           <ContractDocument
             payload={payload}
             meta={{
