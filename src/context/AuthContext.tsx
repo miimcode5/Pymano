@@ -137,6 +137,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data.session?.user) await loadUserData(data.session.user.id);
   }, [loadUserData]);
 
+  // A review decision can happen in another tab (or while this one is open), so
+  // re-read the profile when the window regains focus instead of asking the user
+  // for a hard refresh.
+  useEffect(() => {
+    let last = 0;
+    const reload = () => {
+      const now = Date.now();
+      if (now - last < 5000) return;
+      last = now;
+      void refresh();
+    };
+    const onVisible = () => {
+      if (!document.hidden) reload();
+    };
+    window.addEventListener('focus', reload);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', reload);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [refresh]);
+
   const displayName = useMemo(() => {
     const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
     if (name) return name;

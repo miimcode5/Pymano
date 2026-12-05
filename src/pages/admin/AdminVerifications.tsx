@@ -31,7 +31,7 @@ const FILTERS = [
 ];
 
 export default function AdminVerifications() {
-  const { adminRole } = useAuth();
+  const { adminRole, refresh } = useAuth();
   const { push } = useToast();
   const [filter, setFilter] = useState('under_review');
   const [rows, setRows] = useState<QueueRow[]>([]);
@@ -125,6 +125,8 @@ export default function AdminVerifications() {
       });
       setSelected(null);
       await load();
+      // Keep the reviewer's own header/status in sync when they reviewed themselves.
+      await refresh();
     } catch (err) {
       push({ kind: 'error', title: 'ثبت تصمیم ناموفق', description: err instanceof Error ? err.message : undefined });
     } finally {
