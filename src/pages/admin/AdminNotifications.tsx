@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/ui/display';
 import { Badge, Button, Card, Field, Input, Spinner, Switch } from '@/components/ui/primitives';
 import { cn, faDateTime, faNum } from '@/lib/utils';
 import {
+  RubikaError,
   rubikaClearToken,
   rubikaConfig,
   rubikaInvoke,
@@ -48,6 +49,7 @@ export default function AdminNotifications() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [discovered, setDiscovered] = useState<{ chat_id: string; type: string; last_text: string | null }[]>([]);
+  const [diagnostic, setDiagnostic] = useState<{ ok: boolean; text: string } | null>(null);
 
   const reload = useCallback(async () => {
     try {
@@ -91,19 +93,48 @@ export default function AdminNotifications() {
       return;
     }
     setBusy('validate');
+    setDiagnostic(null);
     try {
-      const res = await rubikaInvoke<{ ok: boolean; error?: string; bot?: { title?: string; username?: string } }>(
-        'validate',
-        { token: tokenInput.trim() },
-      );
-      if (!res.ok) throw new Error(res.error ?? 'توکن پذیرفته نشد');
+      const res = await rubikaInvoke<{
+        ok: boolean;
+        error?: string;
+        bot?: { title?: string; username?: string };
+        detail?: { httpStatus: number; status: string | null; body: string | null; tokenLength: number };
+      }>('validate', { token: tokenInput });
+
+      const detail = res.detail;
+      const debugLine = detail
+        ? `پاسخ روبیکا: ${detail.status ?? '—'} · HTTP ${detail.httpStatus} · طول توکن: ${faNum(detail.tokenLength)}`
+        : undefined;
+
+      if (!res.ok) {
+        setDiagnostic({ ok: false, text: [res.error ?? 'رد شد', debugLine, detail?.body].filter(Boolean).join('\n') });
+        push({
+          kind: 'error',
+          title: 'روبیکا توکن را نپذیرفت',
+          description: res.error ? `کد پاسخ: ${res.error}` : undefined,
+        });
+        return;
+      }
+
+      setDiagnostic({ ok: true, text: [debugLine, detail?.body].filter(Boolean).join('\n') });
       push({
         kind: 'success',
         title: 'توکن معتبر است',
         description: res.bot?.title ? `ربات: ${res.bot.title}` : undefined,
       });
     } catch (err) {
-      push({ kind: 'error', title: 'توکن نامعتبر', description: err instanceof Error ? err.message : undefined });
+      const code = err instanceof RubikaError ? err.code : null;
+      const isAccess = code === 'missing_token' || code === 'invalid_token' || code === 'forbidden';
+      setDiagnostic({
+        ok: false,
+        text: [`کد خطا: ${code ?? '—'}`, err instanceof Error ? err.message : String(err)].join('\n'),
+      });
+      push({
+        kind: 'error',
+        title: isAccess ? 'خطای دسترسی به سرور' : 'بررسی توکن ناموفق',
+        description: err instanceof Error ? err.message : undefined,
+      });
     } finally {
       setBusy(null);
     }
@@ -250,6 +281,14 @@ export default function AdminNotifications() {
                 </Button>
               )}
             </div>
+
+            {diagnostic && (
+              <Callout tone={diagnostic.ok ? 'success' : 'danger'} title={diagnostic.ok ? 'پاسخ روبیکا' : 'خطای روبیکا'} className="mt-4">
+                <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] leading-5" dir="ltr">
+                  {diagnostic.text}
+                </pre>
+              </Callout>
+            )}
 
             <Callout tone="neutral" className="mt-4">
               توکن در سرور نگهداری می‌شود و هرگز به مرورگر برنمی‌گردد؛ ارسال پیام با نقش سرویس انجام می‌شود.

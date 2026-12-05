@@ -8,6 +8,28 @@ import { supabase } from '@/lib/supabase';
 
 export type RubikaChat = { chat_id: string; label?: string | null };
 
+/** Mirrors the server-side sanitiser: pasted tokens carry invisible marks. */
+export const sanitizeRubikaToken = (value: string) =>
+  value.replace(/[\u200b-\u200f\u202a-\u202e\ufeff]/g, '').replace(/[\s"'`]/g, '');
+
+const ERROR_TEXT: Record<string, string> = {
+  missing_token: 'نشست شما به سرور نرسید؛ یک بار خارج و دوباره وارد شوید.',
+  invalid_token: 'نشست شما منقضی شده است؛ یک بار خارج و دوباره وارد شوید.',
+  forbidden: 'این حساب دسترسی مدیر ندارد.',
+  no_token: 'اول توکن ربات را ذخیره کنید.',
+  no_chats: 'اول حداقل یک گیرنده اضافه کنید.',
+  unknown_action: 'درخواست نامعتبر بود.',
+  token_malformed: 'قالب توکن درست نیست؛ فقط خودِ توکن را از BotFather کپی کنید (نه متن پیام را).',
+};
+
+export class RubikaError extends Error {
+  code: string;
+  constructor(code: string, message?: string) {
+    super(message || ERROR_TEXT[code] || code);
+    this.code = code;
+  }
+}
+
 export type RubikaConfig = {
   enabled: boolean;
   chats: RubikaChat[];
@@ -51,7 +73,7 @@ export async function rubikaConfig(): Promise<RubikaConfig> {
 
 export async function rubikaSave(input: { token?: string; chats?: RubikaChat[]; enabled?: boolean }) {
   const { data, error } = await supabase.rpc('admin_rubika_set', {
-    p_token: input.token?.trim() ? input.token.trim() : null,
+    p_token: input.token ? sanitizeRubikaToken(input.token) || null : null,
     p_chats: input.chats ?? null,
     p_enabled: input.enabled ?? null,
   });
@@ -82,17 +104,18 @@ export async function rubikaInvoke<T = Record<string, unknown>>(
   });
 
   if (error) {
-    // FunctionsHttpError carries the response body; surface the Persian reason.
+    // FunctionsHttpError carries the response body — surface the server's code
+    // so the panel can tell «توکن نامعتبر» apart from «نشست منقضی شده».
     const context = (error as { context?: { json?: () => Promise<unknown> } }).context;
     if (context?.json) {
       try {
         const payload = (await context.json()) as { error?: string };
-        if (payload?.error) throw new Error(payload.error);
-      } catch {
-        /* fall through to the generic message */
+        if (payload?.error) throw new RubikaError(payload.error);
+      } catch (inner) {
+        if (inner instanceof RubikaError) throw inner;
       }
     }
-    throw new Error(error.message);
+    throw new RubikaError('network_error', error.message);
   }
 
   return data as T;
