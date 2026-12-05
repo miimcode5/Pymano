@@ -38,6 +38,11 @@ export default function Verification() {
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Always ask the server for the latest status when this page opens.
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
   const [history, setHistory] = useState<{ action: string; to_status: string; reason: string | null; created_at: string }[]>([]);
 
   const status = request?.status ?? 'not_started';
