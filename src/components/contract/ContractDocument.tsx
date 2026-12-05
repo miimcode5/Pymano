@@ -111,6 +111,11 @@ export function ContractDocument({
                       {sig.document_hash.slice(0, 32)}…
                     </p>
                     <p className="font-sans text-[8px] text-[#8A8079]">تأییدکننده: {signatureNames[sig.signer_id] ?? '—'}</p>
+                    {sig.declaration_text && (
+                      <p className="mt-1.5 border-t border-black/10 pt-1.5 font-sans text-[8px] leading-4 text-[#5C534C]">
+                        {sig.declaration_text}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <p className="mt-1 font-sans text-[10px] text-[#A89C92]">در انتظار تأیید الکترونیکی</p>

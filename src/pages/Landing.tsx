@@ -379,7 +379,7 @@ using (
         </div>
         <div className="mx-auto mt-8 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-white/[0.05] px-4 pt-5 text-[10px] text-ink-muted sm:flex-row">
           <span>© {faNum(new Date().getFullYear())} پیمانو — تمامی حقوق محفوظ است.</span>
-          <span>ساخته‌شده برای قراردادهای فارسی</span>
+          <span className="flex items-center gap-3"><span>ساخته‌شده برای قراردادهای فارسی</span><Link to="/admin/login" className="text-ink-muted/80 transition hover:text-accent-soft">ورود مدیران</Link></span>
         </div>
       </footer>
     </div>

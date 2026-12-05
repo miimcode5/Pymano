@@ -168,14 +168,34 @@ export async function getContractEvents(contractId: string): Promise<ContractEve
   return (data as ContractEvent[]) ?? [];
 }
 
-export async function signContract(contractId: string, versionId: string, consentVersion: string) {
+export async function signContract(
+  contractId: string,
+  versionId: string,
+  consentVersion: string,
+  declaredName: string,
+) {
   const { data, error } = await supabase.rpc('contract_sign', {
     p_contract_id: contractId,
     p_version_id: versionId,
     p_consent_version: consentVersion,
+    p_declared_name: declaredName,
   });
   if (error) throw new Error(error.message);
-  return data as { signed: boolean; completed: boolean; signed_at: string; hash: string };
+  return data as {
+    signed: boolean;
+    completed: boolean;
+    signed_at: string;
+    hash: string;
+    declaration?: string;
+    declared_name?: string;
+  };
+}
+
+/** True when at least one admin role has ever been granted — used by the admin gate. */
+export async function adminExists(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('admin_exists');
+  if (error) return false;
+  return Boolean(data);
 }
 
 /* ------------------------------ invitations ----------------------------- */

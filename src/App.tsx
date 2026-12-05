@@ -6,6 +6,7 @@ import { ToastProvider } from '@/components/ui/feedback';
 import { AuthProvider } from '@/context/AuthContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import AdminContracts from '@/pages/admin/AdminContracts';
+import AdminLogin from '@/pages/admin/AdminLogin';
 import AdminOverview from '@/pages/admin/AdminOverview';
 import AdminSettings from '@/pages/admin/AdminSettings';
 import AdminUsers from '@/pages/admin/AdminUsers';
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/invite/:token" element={<Invite />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
 
             <Route
               path="/onboarding"
