@@ -32,17 +32,22 @@ const rootText = async () => {
 
 let ok = true
 try {
-  const response = await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
-  say(`HTTP ${response?.status()} ${page.url()}`)
-
-  for (let i = 0; i < 12; i += 1) {
-    const text = await rootText()
-    if (text && /پیمانو/.test(text)) break
-    say(`wait ${i}: ${text.slice(0, 120) || '(empty #root)'}`)
-    await page.waitForTimeout(2500)
+  // CDN copies can lag behind a deployment; retry with a cache-buster until the
+  // freshly built bundle is the one being served.
+  let response = null
+  let home = ''
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    response = await page.goto(`${BASE}?smoke=${Date.now()}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    say(`attempt ${attempt}: HTTP ${response?.status()} ${page.url()}`)
+    for (let i = 0; i < 4; i += 1) {
+      home = await rootText()
+      if (home && /پیمانو/.test(home)) break
+      say(`  wait ${i}: ${home.slice(0, 120) || '(empty #root)'}`)
+      await page.waitForTimeout(2500)
+    }
+    if (home && /پیمانو/.test(home)) break
+    await page.waitForTimeout(15000)
   }
-
-  const home = await rootText()
   say(`home text: ${home.slice(0, 300) || '(empty)'}`)
   if (!home) throw new Error('home: #root is empty')
   if (!/پیمانو/.test(home)) throw new Error('home: brand name not rendered')
