@@ -62,6 +62,7 @@ const ERROR_TEXT: Record<string, string> = {
   timeout: 'روبیکا در زمان مجاز پاسخ نداد؛ دوباره تلاش کنید.',
   token_malformed: 'قالب توکن درست نیست؛ فقط خودِ توکن را از BotFather کپی کنید.',
   network_error: 'ارتباط با سرور برقرار نشد.',
+  bad_response: 'پاسخ روبیکا ناقص یا نامعتبر بود؛ دوباره تلاش کنید.',
 };
 
 export class RubikaError extends Error {
@@ -191,8 +192,9 @@ export async function rubikaCheckToken(token: string): Promise<RubikaCheckResult
 
   const result = await pollResult(envelope.request_id!);
   const body = parseContent(result.content);
-  const status = typeof body?.status === 'string' ? (body.status as string) : null;
-  const bot = (body?.data as Record<string, unknown> | undefined)?.bot as Record<string, unknown> | undefined;
+  if (!body) throw new RubikaError('bad_response');
+  const status = typeof body.status === 'string' ? body.status : null;
+  const bot = (body.data as Record<string, unknown> | undefined)?.bot as Record<string, unknown> | undefined;
 
   return {
     ok: status === 'OK',
@@ -238,7 +240,8 @@ export async function rubikaDiscover(): Promise<{ chat_id: string; type: string;
   const envelope = await enqueue('getUpdates', { limit: 25 });
   const result = await pollResult(envelope.request_id!);
   const body = parseContent(result.content);
-  const status = typeof body?.status === 'string' ? (body.status as string) : null;
+  if (!body) throw new RubikaError('bad_response');
+  const status = typeof body.status === 'string' ? body.status : null;
 
   if (status !== 'OK') throw new RubikaError('unknown_error', String(body?.dev_message ?? status ?? result.error_msg ?? 'rejected'));
 
