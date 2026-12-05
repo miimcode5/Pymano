@@ -53,6 +53,9 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Creates the Pages site on first run (the deployment token cannot).
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
