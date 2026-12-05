@@ -41,7 +41,7 @@ import { CONTRACT_STATUS, CONSENT_VERSION, INVITATION_TTL_HOURS, PARTY_ROLE_LABE
 import { buildContractDocx, downloadBlob } from '@/lib/docx';
 import { BUCKETS, supabase } from '@/lib/supabase';
 import type { Contract, ContractEvent, ContractInvitation, ContractParty, ContractPayload, ContractSignature, ContractVersion } from '@/lib/types';
-import { daysLeft, faDate, faDateTime, faNum, formatMoney, relativeTime } from '@/lib/utils';
+import { daysLeft, declarationText, faDate, faDateTime, faNum, formatMoney, normalizeFaName, relativeTime } from '@/lib/utils';
 
 type TabKey = 'overview' | 'document' | 'signatures' | 'activity';
 
@@ -68,6 +68,7 @@ export default function ContractDetail() {
   const [newInvite, setNewInvite] = useState<{ token: string; expires_at: string } | null>(null);
   const [signOpen, setSignOpen] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [declaredName, setDeclaredName] = useState('');
   const [signing, setSigning] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
@@ -138,6 +139,15 @@ export default function ContractDetail() {
   const secondJoined = parties.some((p) => p.role === 'second_party' && p.user_id);
   const bothSigned = ['first_party', 'second_party'].every((role) => signatures.some((s) => s.contract_version_id === currentVersion?.id && s.party_role === role));
 
+  const myParty = useMemo(() => parties.find((p) => p.user_id === user?.id) ?? null, [parties, user]);
+  const signerName = useMemo(() => {
+    const fromParty = (myParty?.full_name ?? '').trim();
+    const fromProfile = `${profile?.first_name ?? ''} ${profile?.last_name ?? ''}`.trim();
+    return fromParty || fromProfile;
+  }, [myParty, profile]);
+  const declaration = declarationText(signerName || '……', contract?.reference_code ?? '……');
+  const nameMatches = Boolean(declaredName.trim()) && normalizeFaName(declaredName) === normalizeFaName(signerName);
+
   const canInvite =
     myRole === 'first_party' &&
     verifyStatus === 'approved' &&
@@ -178,10 +188,11 @@ export default function ContractDetail() {
     setSigning(true);
     setError(null);
     try {
-      const res = await signContract(id, currentVersion.id, CONSENT_VERSION);
+      const res = await signContract(id, currentVersion.id, CONSENT_VERSION, declaredName.trim());
       await load();
       setSignOpen(false);
       setConsent(false);
+      setDeclaredName('');
       push({
         kind: 'success',
         title: res.completed ? 'قرارداد نهایی شد' : 'تأیید شما ثبت شد',
@@ -529,13 +540,29 @@ export default function ContractDetail() {
                     <p className="mt-2 break-all font-mono text-[9px] leading-4 text-ink-muted" dir="ltr">
                       SHA-256: {s.document_hash}
                     </p>
-                    <p className="mt-1 text-[10px] text-ink-muted">نسخه رضایت: {s.consent_version}</p>
+                    {s.declaration_text && (
+                      <p className="mt-2 rounded-lg border border-white/[0.06] bg-black/20 p-2 text-[10px] leading-6 text-ink-secondary">
+                        {s.declaration_text}
+                      </p>
+                    )}
+                    <p className="mt-1 text-[10px] text-ink-muted">
+                      نسخه رضایت: {s.consent_version}
+                      {s.declared_name ? ` · نام اعلام‌شده: ${s.declared_name}` : ''}
+                    </p>
                   </div>
                 ))}
               </div>
             )}
             {canSign && (
-              <Button className="mt-4" leftIcon={<PenLine className="size-4" />} onClick={() => setSignOpen(true)}>
+              <Button
+                className="mt-4"
+                leftIcon={<PenLine className="size-4" />}
+                onClick={() => {
+                  setDeclaredName('');
+                  setConsent(false);
+                  setSignOpen(true);
+                }}
+              >
                 تأیید نسخه {faNum(currentVersion?.version ?? 1)}
               </Button>
             )}
@@ -639,22 +666,64 @@ export default function ContractDetail() {
             <Button variant="ghost" onClick={() => setSignOpen(false)} disabled={signing}>
               انصراف
             </Button>
-            <Button onClick={doSign} loading={signing} disabled={!consent} leftIcon={<CheckCircle2 className="size-4" />}>
-              ثبت تأیید
+            <Button
+              onClick={doSign}
+              loading={signing}
+              disabled={!consent || !nameMatches || !signerName}
+              leftIcon={<CheckCircle2 className="size-4" />}
+            >
+              امضا و ثبت تأیید
             </Button>
           </>
         }
       >
         <div className="space-y-4">
+          <div className="relative overflow-hidden rounded-2xl border border-accent/25 bg-accent/[0.06] p-4">
+            <div className="mb-2 flex items-center gap-2 text-[11px] font-medium text-accent-soft">
+              <FileSignature className="size-4" /> بیانیه تأیید
+            </div>
+            <p className="text-[13px] leading-7 text-ink">{declaration}</p>
+            <p className="mt-2 text-[10px] text-ink-muted">
+              نسخه بیانیه {CONSENT_VERSION} — همین متن با نام و کد قرارداد در پرونده امضا ذخیره می‌شود.
+            </p>
+          </div>
+
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-[11px] leading-6 text-ink-secondary">
             <p>شماره سند: <span className="num text-ink" dir="ltr">{contract.reference_code}</span></p>
             <p>نسخه: <span className="num text-ink">{faNum(currentVersion?.version ?? 1)}</span></p>
             <p className="break-all">اثر انگشت سند: <span className="font-mono text-[9px]" dir="ltr">{currentVersion?.sha256 ?? '—'}</span></p>
           </div>
+
+          {signerName ? (
+            <Field
+              label="نام و نام خانوادگی خود را برای امضا بنویسید"
+              required
+              error={declaredName.trim() && !nameMatches ? 'این نام با نام ثبت‌شده شما یکسان نیست.' : null}
+              hint="نام باید دقیقاً با نام ثبت‌شده در قرارداد یا پروفایل شما مطابقت داشته باشد؛ سرور آن را بررسی می‌کند."
+            >
+              <Input
+                value={declaredName}
+                onChange={(e) => setDeclaredName(e.target.value)}
+                placeholder={signerName}
+                invalid={Boolean(declaredName.trim()) && !nameMatches}
+                autoComplete="off"
+              />
+            </Field>
+          ) : (
+            <Callout tone="warning" icon={<AlertTriangle className="size-4" />} title="نام شما ثبت نشده است">
+              برای امضا باید نام و نام خانوادگی شما در پروفایل یا قرارداد ثبت شده باشد.
+              <div className="mt-2">
+                <Link to="/profile" className="text-accent-soft underline-offset-4 hover:underline">
+                  تکمیل پروفایل
+                </Link>
+              </div>
+            </Callout>
+          )}
+
           <Checkbox
             checked={consent}
             onChange={setConsent}
-            label="سند قرارداد را خوانده‌ام و با تمام بندهای آن موافقم."
+            label="بیانیه بالا را می‌پذیرم و تأیید می‌کنم سند را کامل خوانده‌ام."
             description={`نسخه رضایت: ${CONSENT_VERSION} — زمان تأیید توسط سرور پیمانو ثبت می‌شود.`}
           />
           <Callout tone="warning" icon={<AlertTriangle className="size-4" />}>

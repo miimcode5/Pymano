@@ -140,3 +140,24 @@ export function relativeUrl(path: string): string {
   const clean = path.replace(/^\/+/, '');
   return `${base.replace(/\/$/, '')}/${clean}`;
 }
+
+/**
+ * Normalises a Persian name so a typed confirmation can be compared with the
+ * name stored server-side: Arabic/Persian letter variants are unified and
+ * spaces, ZWNJ, punctuation and diacritics are dropped.
+ */
+export function normalizeFaName(raw: string | null | undefined): string {
+  return (raw ?? '')
+    .replace(/\u064a/g, '\u06cc')
+    .replace(/\u0643/g, '\u06a9')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[\u200c\u200d\u200e\u200f\u00a0]/g, '')
+    .replace(/[\u064b-\u065f\u0670]/g, '')
+    .replace(/[\s.\-\u060c,]/g, '')
+    .trim();
+}
+
+/** The exact consent sentence a signer must accept, rebuilt identically on the server. */
+export function declarationText(name: string, referenceCode: string): string {
+  return `اینجانب ${name} تأیید می‌کنم که تمامی بندهای قرارداد با کد ${referenceCode} را خوانده‌ام و با آن موافقت می‌کنم.`;
+}

@@ -126,6 +126,9 @@ export interface ContractSignature {
   party_role: PartyRole;
   document_hash: string;
   consent_version: string;
+  declared_name?: string | null;
+  declaration_text?: string | null;
+  declaration_version?: string | null;
   auth_context: Record<string, unknown> | null;
   signed_at: string;
 }

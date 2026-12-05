@@ -1,6 +1,7 @@
 import type { ContractStatus, VerificationStatus } from './types';
 
-export const CONSENT_VERSION = 'v1.0-1404';
+export const CONSENT_VERSION = 'v2.0-1404';
+export const DECLARATION_VERSION = 'v2.0-1404';
 
 export const VERIFICATION_STATUS: Record<
   VerificationStatus,

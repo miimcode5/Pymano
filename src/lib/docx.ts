@@ -156,6 +156,18 @@ export async function buildContractDocx(
   }
 
   children.push(heading('تأییدهای الکترونیکی'));
+  for (const declaration of (meta.signatures ?? [])
+    .map((s) => s.declaration_text)
+    .filter((text): text is string => Boolean(text))) {
+    children.push(
+      new Paragraph({
+        bidirectional: true,
+        alignment: AlignmentType.RIGHT,
+        spacing: { after: 80 },
+        children: [new TextRun({ text: declaration, size: 18, font: FONT_BODY, rightToLeft: true, italics: true })],
+      }),
+    );
+  }
   children.push(
     new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
