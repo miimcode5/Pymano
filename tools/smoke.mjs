@@ -21,6 +21,10 @@ page.on('console', (m) => {
 })
 page.on('pageerror', (e) => errors.push(String(e)))
 page.on('requestfailed', (r) => errors.push(`requestfailed ${r.url()} ${r.failure()?.errorText ?? ''}`))
+const missing = []
+page.on('response', (r) => {
+  if (r.status() >= 400) missing.push(`HTTP ${r.status()} ${r.url()}`)
+})
 
 const rootText = async () => {
   try {
@@ -80,6 +84,7 @@ try {
     say('html dump failed')
   }
 } finally {
+  if (missing.length) say(`\nbad responses:\n${[...new Set(missing)].slice(0, 15).join('\n')}`)
   if (errors.length) say(`\nconsole/network errors:\n${errors.slice(0, 15).join('\n')}`)
   await writeFile('smoke.log', log.join('\n') + '\n')
   await browser.close()
