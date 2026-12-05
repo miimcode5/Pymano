@@ -1,0 +1,34 @@
+name: PEYMANO · Diagnose tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Run tests and capture output
+        run: |
+          node -v
+          npx vitest run --reporter=verbose 2>&1 | tee test.log
+        continue-on-error: true
+      - name: Publish log
+        if: always()
+        run: |
+          mkdir -p report
+          cp test.log report/ 2>/dev/null || true
+          node -v > report/node-version.txt
+          cd report
+          git init -q -b test-report
+          git add -A
+          git -c user.name="peymano-ci" -c user.email="ci@peymano.local" commit -qm "diagnose $(date -u +%FT%TZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:test-report
