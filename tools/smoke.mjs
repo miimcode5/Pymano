@@ -1,9 +1,17 @@
 // Live smoke check against the deployed GitHub Pages URL.
 // Renders the real site in Chromium, waits for the SPA to mount, prints the
-// visible text and fails when the app did not render.
+// visible text and fails when the app did not render. Diagnostics (log, HTML
+// snapshot, screenshot) are written next to the script for CI pickup.
+import { writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 
 const BASE = process.env.SMOKE_URL ?? 'https://miimcode5.github.io/Pymano/'
+const log = []
+const say = (...parts) => {
+  const line = parts.join(' ')
+  log.push(line)
+  console.log(line)
+}
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
@@ -12,37 +20,63 @@ page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text())
 })
 page.on('pageerror', (e) => errors.push(String(e)))
+page.on('requestfailed', (r) => errors.push(`requestfailed ${r.url()} ${r.failure()?.errorText ?? ''}`))
 
-async function visit(url, label, ready) {
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
-  await page.waitForFunction(ready, null, { timeout: 30000 })
-  const text = (await page.locator('#root').innerText()).replace(/\s+/g, ' ').trim()
-  console.log(`\n[${label}] ${url}\n→ ${text.slice(0, 400)}`)
-  if (!text) throw new Error(`${label}: #root is empty`)
-  return text
+const rootText = async () => {
+  try {
+    return (await page.locator('#root').innerText({ timeout: 3000 })).replace(/\s+/g, ' ').trim()
+  } catch {
+    return ''
+  }
 }
 
 let ok = true
 try {
-  const home = await visit(BASE, 'home', () => document.querySelector('#root')?.children.length > 0)
+  const response = await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
+  say(`HTTP ${response?.status()} ${page.url()}`)
+
+  for (let i = 0; i < 12; i += 1) {
+    const text = await rootText()
+    if (text && /پیمانو/.test(text)) break
+    say(`wait ${i}: ${text.slice(0, 120) || '(empty #root)'}`)
+    await page.waitForTimeout(2500)
+  }
+
+  const home = await rootText()
+  say(`home text: ${home.slice(0, 300) || '(empty)'}`)
+  if (!home) throw new Error('home: #root is empty')
   if (!/پیمانو/.test(home)) throw new Error('home: brand name not rendered')
 
-  await visit(`${BASE}auth/login`, 'login', () => /ورود|ایمیل/.test(document.querySelector('#root')?.innerText ?? ''))
+  await page.goto(`${BASE}auth/login`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+  await page.waitForTimeout(4000)
+  const login = await rootText()
+  say(`login text: ${login.slice(0, 200) || '(empty)'}`)
+  if (!/ورود/.test(login)) throw new Error('login: form did not render')
 
-  // Deep link must be restored by 404.html + history fallback.
-  await page.goto(`${BASE}contracts/not-a-real-id`, { waitUntil: 'networkidle', timeout: 60000 })
-  await page.waitForTimeout(2500)
-  const deep = (await page.locator('#root').innerText()).replace(/\s+/g, ' ').trim()
-  console.log(`\n[deep-link] ${page.url()}\n→ ${deep.slice(0, 200)}`)
+  await page.goto(`${BASE}contracts/not-a-real-id`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+  await page.waitForTimeout(5000)
+  const deep = await rootText()
+  say(`deep link ${page.url()}: ${deep.slice(0, 200) || '(empty)'}`)
   if (!deep) throw new Error('deep link: #root is empty')
 
   await page.screenshot({ path: 'live-home.png', fullPage: true })
-  console.log('\nOK: live app rendered')
+  say('OK: live app rendered')
 } catch (error) {
   ok = false
-  console.error('\nFAILED:', error.message)
+  say(`FAILED: ${error.message}`)
+  try {
+    await page.screenshot({ path: 'live-home.png', fullPage: true })
+  } catch {
+    say('screenshot failed')
+  }
+  try {
+    await writeFile('live-page.html', await page.content())
+  } catch {
+    say('html dump failed')
+  }
 } finally {
-  if (errors.length) console.log('\nConsole errors:\n' + errors.slice(0, 10).join('\n'))
+  if (errors.length) say(`\nconsole/network errors:\n${errors.slice(0, 15).join('\n')}`)
+  await writeFile('smoke.log', log.join('\n') + '\n')
   await browser.close()
   process.exit(ok ? 0 : 1)
 }
