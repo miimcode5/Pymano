@@ -6,11 +6,14 @@ import { Badge, Button, Card, Field, Input, Spinner, Switch } from '@/components
 import { cn, faDateTime, faNum } from '@/lib/utils';
 import {
   RubikaError,
+  rubikaCheckToken,
   rubikaClearToken,
   rubikaConfig,
-  rubikaInvoke,
+  rubikaDiscover,
+  rubikaFlush,
   rubikaOutbox,
   rubikaSave,
+  rubikaSendTest,
   type RubikaChat,
   type RubikaConfig,
   type RubikaOutboxRow,
@@ -95,20 +98,12 @@ export default function AdminNotifications() {
     setBusy('validate');
     setDiagnostic(null);
     try {
-      const res = await rubikaInvoke<{
-        ok: boolean;
-        error?: string;
-        bot?: { title?: string; username?: string };
-        detail?: { httpStatus: number; status: string | null; body: string | null; tokenLength: number };
-      }>('validate', { token: tokenInput });
-
+      const res = await rubikaCheckToken(tokenInput);
       const detail = res.detail;
-      const debugLine = detail
-        ? `پاسخ روبیکا: ${detail.status ?? '—'} · HTTP ${detail.httpStatus} · طول توکن: ${faNum(detail.tokenLength)}`
-        : undefined;
+      const debugLine = `پاسخ روبیکا: ${detail.status ?? '—'} · HTTP ${detail.httpStatus} · طول توکن: ${faNum(detail.tokenLength)}`;
 
       if (!res.ok) {
-        setDiagnostic({ ok: false, text: [res.error ?? 'رد شد', debugLine, detail?.body].filter(Boolean).join('\n') });
+        setDiagnostic({ ok: false, text: [res.error ?? 'رد شد', debugLine, detail.body].filter(Boolean).join('\n') });
         push({
           kind: 'error',
           title: 'روبیکا توکن را نپذیرفت',
@@ -117,7 +112,7 @@ export default function AdminNotifications() {
         return;
       }
 
-      setDiagnostic({ ok: true, text: [debugLine, detail?.body].filter(Boolean).join('\n') });
+      setDiagnostic({ ok: true, text: [debugLine, detail.body].filter(Boolean).join('\n') });
       push({
         kind: 'success',
         title: 'توکن معتبر است',
@@ -132,7 +127,7 @@ export default function AdminNotifications() {
       });
       push({
         kind: 'error',
-        title: isAccess ? 'خطای دسترسی به سرور' : 'بررسی توکن ناموفق',
+        title: isAccess ? 'خطای دسترسی' : 'بررسی توکن ناموفق',
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {
@@ -143,7 +138,7 @@ export default function AdminNotifications() {
   const sendTest = async () => {
     setBusy('test');
     try {
-      const res = await rubikaInvoke<{ ok: boolean; results?: { chat_id: string; ok: boolean; error?: string }[] }>('test');
+      const res = await rubikaSendTest();
       const failed = (res.results ?? []).filter((r) => !r.ok);
       if (res.ok) push({ kind: 'success', title: 'پیام آزمایشی ارسال شد' });
       else
@@ -163,9 +158,9 @@ export default function AdminNotifications() {
   const discover = async () => {
     setBusy('discover');
     try {
-      const res = await rubikaInvoke<{ ok: boolean; chats?: typeof discovered }>('discover');
-      setDiscovered(res.chats ?? []);
-      if (!res.chats?.length) {
+      const found = await rubikaDiscover();
+      setDiscovered(found);
+      if (!found.length) {
         push({
           kind: 'info',
           title: 'گفتگویی پیدا نشد',
@@ -182,10 +177,10 @@ export default function AdminNotifications() {
   const flushOutbox = async () => {
     setBusy('flush');
     try {
-      const res = await rubikaInvoke<{ ok: boolean; processed: number }>('flush');
+      const processed = await rubikaFlush();
       push({
-        kind: res.processed > 0 ? 'success' : 'info',
-        title: res.processed > 0 ? `${faNum(res.processed)} اعلان پردازش شد` : 'اعلان در انتظاری نبود',
+        kind: processed > 0 ? 'success' : 'info',
+        title: processed > 0 ? `${faNum(processed)} اعلان پردازش شد` : 'اعلان در انتظاری نبود',
       });
       await reload();
     } catch (err) {
