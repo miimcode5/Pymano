@@ -20,7 +20,6 @@ import { CopyButton } from '@/components/ui/display';
 import { Badge, Button, Card, Field, Input, Separator } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { adminExists, adminPhoneLogin } from '@/lib/api';
-import { requestOtp, verifyOtp } from '@/lib/sms';
 import { ADMIN_ROLE_LABELS } from '@/lib/constants';
 import { supabase } from '@/lib/supabase';
 import { normalizePhone } from '@/lib/utils';
@@ -62,11 +61,6 @@ export default function AdminLogin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noAdminYet, setNoAdminYet] = useState(false);
-  // SMS one-time-code login (Kavenegar): no password needed at all.
-  const [codeMode, setCodeMode] = useState(false);
-  const [otpStage, setOtpStage] = useState<'request' | 'verify'>('request');
-  const [otpCode, setOtpCode] = useState('');
-  const [otpBusy, setOtpBusy] = useState(false);
   const [blockedAccount, setBlockedAccount] = useState<string | null>(null);
 
   const requestedNext = params.get('next');
@@ -122,65 +116,11 @@ export default function AdminLogin() {
     [signOut, navigate, push],
   );
 
-  const sendCode = useCallback(async () => {
-    setError(null);
-    setOtpBusy(true);
-    try {
-      const normalized = normalizePhone(phone);
-      if (!normalized) throw new Error('شماره موبایل معتبر نیست. نمونه درست: ۰۹۱۲۱۲۳۴۵۶۷');
-      const res = await requestOtp(normalized, 'admin_login');
-      setOtpStage('verify');
-      setOtpCode('');
-      push({
-        kind: 'success',
-        title: 'کد پیامکی ارسال شد',
-        description: res.sent
-          ? 'کد ۶ رقمی را وارد کنید؛ ۵ دقیقه اعتبار دارد.'
-          : 'اگر این شماره برای یک مدیر ثبت شده باشد، کد دریافت می‌کنید.',
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'ارسال کد ناموفق بود.');
-    } finally {
-      setOtpBusy(false);
-    }
-  }, [phone, push]);
-
-  const submitCode = useCallback(async () => {
-    setError(null);
-    setOtpBusy(true);
-    try {
-      const normalized = normalizePhone(phone);
-      if (!normalized) throw new Error('شماره موبایل معتبر نیست. نمونه درست: ۰۹۱۲۱۲۳۴۵۶۷');
-      if (!/^[0-9]{6}$/.test(otpCode.trim())) throw new Error('کد ۶ رقمی را کامل وارد کنید.');
-
-      const res = await verifyOtp(normalized, 'admin_login', otpCode.trim());
-      if (!res.token_hash) throw new Error('ورود خودکار انجام نشد. یک‌بار با رمز عبور وارد شوید.');
-
-      const { error: sessionError } = await supabase.auth.verifyOtp({
-        type: 'magiclink',
-        token_hash: res.token_hash,
-      });
-      if (sessionError) throw new Error('ورود خودکار انجام نشد. یک‌بار با رمز عبور وارد شوید.');
-
-      await completeSignIn(email.trim() || 'شماره موبایل');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'ورود با کد ناموفق بود.');
-    } finally {
-      setOtpBusy(false);
-    }
-  }, [phone, otpCode, email, completeSignIn]);
-
   const submit = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
       setError(null);
       setBlockedAccount(null);
-
-      if (codeMode && mode === 'phone') {
-        await (otpStage === 'request' ? sendCode() : submitCode());
-        return;
-      }
-
       setBusy(true);
       try {
         let loginEmail = email.trim();
@@ -211,7 +151,7 @@ export default function AdminLogin() {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mode, codeMode, otpStage, email, phone, password, otpCode, signIn, completeSignIn, sendCode, submitCode],
+    [mode, email, phone, password, signIn, completeSignIn],
   );
 
   return (
@@ -359,112 +299,28 @@ export default function AdminLogin() {
                     </Field>
                   )}
 
-                  {codeMode && mode === 'phone' ? (
-                    <div className="space-y-3">
-                      {otpStage === 'request' ? (
-                        <p className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-[11px] leading-6 text-ink-muted">
-                          یک کد ۶ رقمی به همین شماره پیامک می‌شود؛ با آن بدون رمز عبور وارد می‌شوید. کد فقط برای
-                          شماره‌هایی ارسال می‌شود که برای یک مدیر ثبت شده باشند.
-                        </p>
-                      ) : (
-                        <Field
-                          label="کد ۶ رقمی پیامکی"
-                          required
-                          htmlFor="admin-otp"
-                          hint="کد ۵ دقیقه اعتبار دارد و یک‌بار مصرف است."
-                        >
-                          <div className="relative">
-                            <ShieldCheck className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
-                            <Input
-                              id="admin-otp"
-                              dir="ltr"
-                              inputMode="numeric"
-                              autoComplete="one-time-code"
-                              maxLength={6}
-                              className="pr-10 text-center num tracking-[0.5em]"
-                              placeholder="······"
-                              value={otpCode}
-                              onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9۰-۹]/g, ''))}
-                              required
-                            />
-                          </div>
-                        </Field>
-                      )}
-                      {otpStage === 'verify' && (
-                        <div className="flex items-center justify-between text-[11px] text-ink-muted">
-                          <button
-                            type="button"
-                            onClick={sendCode}
-                            disabled={otpBusy}
-                            className="transition hover:text-accent-soft"
-                          >
-                            ارسال کد تازه
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOtpStage('request');
-                              setOtpCode('');
-                              setError(null);
-                            }}
-                            className="transition hover:text-ink"
-                          >
-                            تغییر شماره
-                          </button>
-                        </div>
-                      )}
+                  <Field label="رمز عبور" required htmlFor="admin-password">
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+                      <Input
+                        id="admin-password"
+                        type="password"
+                        dir="ltr"
+                        autoComplete="current-password"
+                        className="pr-10 text-left"
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
                     </div>
-                  ) : (
-                    <Field label="رمز عبور" required htmlFor="admin-password">
-                      <div className="relative">
-                        <Lock className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
-                        <Input
-                          id="admin-password"
-                          type="password"
-                          dir="ltr"
-                          autoComplete="current-password"
-                          className="pr-10 text-left"
-                          placeholder="••••••••"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          required
-                        />
-                      </div>
-                    </Field>
-                  )}
+                  </Field>
 
                   {error && <Callout tone="danger">{error}</Callout>}
 
-                  <Button
-                    type="submit"
-                    fullWidth
-                    size="lg"
-                    loading={codeMode && mode === 'phone' ? otpBusy : busy}
-                    leftIcon={
-                      codeMode && mode === 'phone' ? <Smartphone className="size-4" /> : <Lock className="size-4" />
-                    }
-                  >
-                    {codeMode && mode === 'phone'
-                      ? otpStage === 'request'
-                        ? 'ارسال کد پیامکی'
-                        : 'تأیید و ورود'
-                      : 'ورود به اتاق فرمان'}
+                  <Button type="submit" fullWidth size="lg" loading={busy} leftIcon={<Lock className="size-4" />}>
+                    ورود به اتاق فرمان
                   </Button>
-
-                  {mode === 'phone' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCodeMode((v) => !v);
-                        setOtpStage('request');
-                        setOtpCode('');
-                        setError(null);
-                      }}
-                      className="block w-full text-center text-[11px] text-accent-soft underline-offset-4 transition hover:underline"
-                    >
-                      {codeMode ? 'ورود با رمز عبور' : 'ورود با کد پیامکی، بدون رمز عبور'}
-                    </button>
-                  )}
 
                   <p className="flex items-start gap-1.5 rounded-lg bg-white/[0.02] px-2.5 py-2 text-[10px] leading-5 text-ink-muted">
                     <UserRound className="mt-0.5 size-3 shrink-0" />

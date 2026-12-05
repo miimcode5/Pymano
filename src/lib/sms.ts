@@ -1,3 +1,9 @@
+/**
+ * DORMANT: the SMS surfaces were removed from the UI on the owner's request —
+ * admin sign-in uses mobile number + password. The server side
+ * (supabase/functions/sms + the otp_* SQL helpers) is kept so the feature can be
+ * switched back on by adding a Kavenegar key and re-importing these helpers.
+ */
 import { supabase } from './supabase';
 
 /**
