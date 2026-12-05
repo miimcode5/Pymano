@@ -26,9 +26,17 @@ import type {
 
 type Row = Record<string, unknown>
 
-export const supabase: SupabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-})
+// The client is created at module scope, so it must never receive empty
+// strings: supabase-js throws "supabaseUrl is required" and the whole app would
+// fail to boot in demo mode. Placeholder credentials keep the object valid and
+// are never contacted because BACKEND_MODE selects the demo backend instead.
+const CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+
+export const supabase: SupabaseClient = createClient(
+  CONFIGURED ? SUPABASE_URL : 'https://demo-mode.invalid',
+  CONFIGURED ? SUPABASE_ANON_KEY : 'demo-mode-public-anon-key',
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } },
+)
 
 function mapProfile(row: Row): Profile {
   return {
