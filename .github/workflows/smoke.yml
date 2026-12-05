@@ -2,8 +2,9 @@ name: PEYMANO · Live smoke check
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: ["PEYMANO · Verify & Deploy"]
+    types: [completed]
 
 permissions:
   contents: write
@@ -12,6 +13,7 @@ jobs:
   smoke:
     name: Render deployed site in Chromium
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
