@@ -45,6 +45,9 @@ async function sendSms(phone: string, message: string, otpCode?: string): Promis
   if (!key) return { ok: false, error: 'sms_not_configured' };
   if (Deno.env.get('SMS_DEV_MODE') === 'true') return { ok: true, messageId: 'dev-mode' };
 
+  // The key sits in the URL path, so it must be percent-encoded: Kavenegar keys
+  // can contain `+`, `/` and `=` which would otherwise split the path.
+  const encodedKey = encodeURIComponent(key);
   const receptor = toLocal(phone);
   const template = Deno.env.get('KAVENEGAR_TEMPLATE');
   const sender = Deno.env.get('KAVENEGAR_SENDER');
@@ -54,11 +57,11 @@ async function sendSms(phone: string, message: string, otpCode?: string): Promis
     if (otpCode && template) {
       // Dedicated verification route: works even for numbers that block ads.
       const params = new URLSearchParams({ receptor, token: otpCode, template });
-      url = `https://api.kavenegar.com/v1/${key}/verify/lookup.json?${params.toString()}`;
+      url = `https://api.kavenegar.com/v1/${encodedKey}/verify/lookup.json?${params.toString()}`;
     } else {
       const params = new URLSearchParams({ receptor, message });
       if (sender) params.set('sender', sender);
-      url = `https://api.kavenegar.com/v1/${key}/sms/send.json?${params.toString()}`;
+      url = `https://api.kavenegar.com/v1/${encodedKey}/sms/send.json?${params.toString()}`;
     }
 
     const res = await fetch(url, { method: 'POST' });
