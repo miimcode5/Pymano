@@ -11,12 +11,13 @@
 | مورد | وضعیت |
 | --- | --- |
 | کد و مخزن | عمومی: `miimcode5/Pymano` — شاخه `main` |
+| آدرس منتشرشده | ✅ **https://miimcode5.github.io/Pymano/** |
 | بیلد تولیدی | ✅ `tsc -b` بدون خطا، `vite build` موفق |
-| تست | ✅ ۲۳ تست Vitest در ۴ فایل |
+| تست | ✅ ۲۶ تست Vitest در ۵ فایل |
 | لینت | ✅ ESLint با `--max-warnings 0` |
-| ورک‌فلوی استقرار | ✅ ساخته شده (`.github/workflows/deploy.yml`) و روی `main` اجرا شد؛ مراحل نصب/لینت/تست/بیلد موفق |
-| انتشار GitHub Pages | ⛔ **هنوز فعال نشده** — توکن دسترسی عامل اجازه ساخت سایت Pages را ندارد (خطای 403 در `Configure Pages`). با فعال‌کردن Pages در Settings مخزن، ورک‌فلو کامل می‌شود. |
-| پروژه Supabase | ⛔ اعتبارنامه Supabase در این نشست منقضی/نامعتبر بود؛ مهاجرت‌ها نوشته شده ولی اجرا نشده‌اند. |
+| استقرار | ✅ GitHub Actions: نصب، لینت، تست، بیلد، آپلود و انتشار روی Pages |
+| بررسی زنده | ✅ Playwright روی نسخه منتشرشده: رندر لندینگ، صفحه ورود و بازیابی مسیر عمیق |
+| پروژه Supabase | ⛔ اعتبارنامه Supabase در این نشست با خطای 401 رد شد؛ مهاجرت‌ها و Edge Functions آماده‌اند اما روی پروژه واقعی اجرا نشده‌اند. |
 | فایل و پروتوتایپ Figma | ⛔ ابزار Figma فقط خواندن دارد و امکان ساخت فایل/پروتوتایپ وجود ندارد؛ سیستم طراحی به‌صورت مستندات + پیاده‌سازی کد تحویل شده است. |
 
 اگر متغیرهای `VITE_SUPABASE_URL` و `VITE_SUPABASE_ANON_KEY` تنظیم نشده باشند، برنامه در **حالت نمایشی** با ذخیره‌سازی محلی مرورگر اجرا می‌شود و این وضعیت در رابط کاربری (نشان «حالت نمایشی») اعلام می‌شود.
@@ -64,9 +65,11 @@ update public.profiles set role = 'super_admin' where email = 'you@example.com';
 
 ## استقرار روی GitHub Pages
 
-1. در مخزن: **Settings → Pages → Build and deployment → Source: GitHub Actions**
-2. تب **Actions → PEYMANO · Verify & Deploy → Re-run jobs**
-3. آدرس نهایی: `https://miimcode5.github.io/Pymano/`
+استقرار خودکار است: هر ادغام روی `main` ورک‌فلوی `PEYMANO · Verify & Deploy` را اجرا می‌کند و پس از موفقیت، ورک‌فلوی `PEYMANO · Live smoke check` نسخه منتشرشده را در Chromium باز و بررسی می‌کند.
+
+- آدرس: `https://miimcode5.github.io/Pymano/`
+- منبع Pages: **GitHub Actions**
+- گزارش بررسی زنده در شاخه `smoke-report` ذخیره می‌شود.
 
 مسیر پایه در `vite.config.ts` روی `/Pymano/` تنظیم شده است. مسیرهای عمیق با `public/404.html` و اسکریپت بازیابی مسیر در `index.html` پشتیبانی می‌شوند (مسیریابی بر پایه تاریخچه مرورگر، نه هش).
 
