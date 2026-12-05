@@ -723,7 +723,7 @@ export default function ContractDetail() {
           <Checkbox
             checked={consent}
             onChange={setConsent}
-            label="بیانیه بالا را می‌پذیرم و تأیید می‌کنم سند را کامل خوانده‌ام."
+            label="بیانیه بالا را می‌پذیرم."
             description={`نسخه رضایت: ${CONSENT_VERSION} — زمان تأیید توسط سرور پیمانو ثبت می‌شود.`}
           />
           <Callout tone="warning" icon={<AlertTriangle className="size-4" />}>

@@ -158,9 +158,17 @@ export function normalizeFaName(raw: string | null | undefined): string {
 }
 
 /** The exact consent sentence a signer must accept, rebuilt identically on the server. */
-export function declarationText(name: string, referenceCode: string): string {
-  return `اینجانب ${name} تأیید می‌کنم که تمامی بندهای قرارداد با کد ${referenceCode} را خوانده‌ام و با آن موافقت می‌کنم.`;
+export function contractDeclaration(name: string, referenceCode: string): string {
+  return `اینجانب ${name} تأیید می‌کنم که تمامی بندهای قرارداد به شماره ${referenceCode} را خوانده‌ام، از مفاد آن آگاهم و با امضای الکترونیکی آن موافقت می‌کنم.`;
 }
+
+/** Same voice as the signing declaration, but with no mention of a contract. */
+export function identityDeclaration(name: string): string {
+  return `اینجانب ${name} تأیید می‌کنم که اطلاعات و مدارک ارائه‌شده متعلق به خودم است، صحیح است و از پیامدهای ارائه اطلاعات نادرست آگاهم.`;
+}
+
+/** Kept for existing call sites. */
+export const declarationText = contractDeclaration;
 
 /** Mirrors the SQL helper: returns 98XXXXXXXXXX for a valid Iranian mobile number. */
 export function normalizePhone(raw: string | null | undefined): string | null {

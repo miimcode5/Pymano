@@ -11,7 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { newChallenge, startVerification, submitVerification, uploadPrivate } from '@/lib/api';
 import { CONSENT_VERSION } from '@/lib/constants';
 import { BUCKETS, supabase } from '@/lib/supabase';
-import { faDate, faNum, sha256Hex } from '@/lib/utils';
+import { faDate, faNum, identityDeclaration, sha256Hex } from '@/lib/utils';
 import type { VerificationRequest } from '@/lib/types';
 
 const steps = [
@@ -282,17 +282,17 @@ export default function Verification() {
                 ))}
               </ul>
 
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <p className="text-[12.5px] leading-7 text-ink">{identityDeclaration(displayName || '……')}</p>
+              </div>
+
+              <div className="mt-3 space-y-2.5">
+                <Checkbox checked={agreeTerms} onChange={setAgreeTerms} label="بیانیه بالا را می‌پذیرم." />
                 <Checkbox
                   checked={consent}
                   onChange={setConsent}
                   label="رضایت می‌دهم مدارک و ویدیوی من برای بررسی احراز هویت پردازش و نگهداری شود."
                   description={`نسخه رضایت‌نامه: ${CONSENT_VERSION}`}
-                />
-                <Checkbox
-                  checked={agreeTerms}
-                  onChange={setAgreeTerms}
-                  label="تأیید می‌کنم اطلاعاتی که ارائه می‌دهم صحیح و متعلق به خودم است."
                 />
               </div>
 
