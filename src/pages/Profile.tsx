@@ -7,9 +7,10 @@ import { PageHeader, PixelAvatar, VerificationStatusBadge } from '@/components/u
 import { Badge, Button, Card, Field, Input, Separator } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { getIdentity, updateProfile, upsertIdentity } from '@/lib/api';
+import { requestOtp, verifyOtp } from '@/lib/sms';
 import { supabase } from '@/lib/supabase';
 import type { IdentityProfile } from '@/lib/types';
-import { faDate, faDateTime } from '@/lib/utils';
+import { faDate, faDateTime, normalizePhone } from '@/lib/utils';
 
 export default function Profile() {
   const { user, profile, verification, displayName, isAdmin, signOut, refresh } = useAuth();
@@ -27,6 +28,9 @@ export default function Profile() {
   const [savingPassword, setSavingPassword] = useState(false);
   const [paletteIndex, setPaletteIndex] = useState(profile?.avatar_config?.palette ?? 0);
   const [deleting, setDeleting] = useState(false);
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [phoneOtp, setPhoneOtp] = useState('');
+  const [phoneBusy, setPhoneBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -62,6 +66,39 @@ export default function Profile() {
       push({ kind: 'error', title: 'ذخیره ناموفق', description: err instanceof Error ? err.message : undefined });
     } finally {
       setSavingProfile(false);
+    }
+  };
+
+  const startPhoneVerification = async () => {
+    if (!user) return;
+    setPhoneBusy(true);
+    try {
+      const normalized = normalizePhone(phone);
+      if (!normalized) throw new Error('شماره موبایل معتبر نیست. نمونه درست: ۰۹۱۲۱۲۳۴۵۶۷');
+      await requestOtp(phone, 'verify_phone');
+      setPhoneOtpSent(true);
+      setPhoneOtp('');
+      push({ kind: 'success', title: 'کد تأیید ارسال شد', description: 'کد ۶ رقمی پیامک‌شده را وارد کنید.' });
+    } catch (err) {
+      push({ kind: 'error', title: 'ارسال کد ناموفق', description: err instanceof Error ? err.message : undefined });
+    } finally {
+      setPhoneBusy(false);
+    }
+  };
+
+  const confirmPhoneVerification = async () => {
+    if (!user) return;
+    setPhoneBusy(true);
+    try {
+      await verifyOtp(phone, 'verify_phone', phoneOtp.trim());
+      setPhoneOtpSent(false);
+      setPhoneOtp('');
+      await refresh();
+      push({ kind: 'success', title: 'شماره موبایل تأیید شد' });
+    } catch (err) {
+      push({ kind: 'error', title: 'تأیید ناموفق', description: err instanceof Error ? err.message : undefined });
+    } finally {
+      setPhoneBusy(false);
     }
   };
 
@@ -177,8 +214,57 @@ export default function Profile() {
             <Field label="نام خانوادگی">
               <Input value={lastName} onChange={(e) => setLastName(e.target.value)} />
             </Field>
-            <Field label="شماره موبایل">
-              <Input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" className="text-left" />
+            <Field
+              label="شماره موبایل"
+              hint={
+                profile?.phone_verified_at
+                  ? undefined
+                  : 'برای دریافت اطلاع‌رسانی قراردادها و ورود پیامکی، شماره را تأیید کنید.'
+              }
+            >
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} dir="ltr" className="text-left num" />
+                  {profile?.phone_verified_at ? (
+                    <Badge tone="success" dot>
+                      تأییدشده
+                    </Badge>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      type="button"
+                      loading={phoneBusy && !phoneOtpSent}
+                      onClick={startPhoneVerification}
+                      className="shrink-0"
+                    >
+                      تأیید با پیامک
+                    </Button>
+                  )}
+                </div>
+                {phoneOtpSent && !profile?.phone_verified_at && (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      value={phoneOtp}
+                      onChange={(e) => setPhoneOtp(e.target.value.replace(/[^0-9۰-۹]/g, ''))}
+                      dir="ltr"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="کد ۶ رقمی"
+                      className="text-center num tracking-[0.4em]"
+                    />
+                    <Button
+                      size="sm"
+                      type="button"
+                      loading={phoneBusy && phoneOtpSent}
+                      onClick={confirmPhoneVerification}
+                      className="shrink-0"
+                    >
+                      تأیید کد
+                    </Button>
+                  </div>
+                )}
+              </div>
             </Field>
             <Field label="شهر">
               <Input value={city} onChange={(e) => setCity(e.target.value)} />
