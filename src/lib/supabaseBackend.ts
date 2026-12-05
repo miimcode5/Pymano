@@ -26,17 +26,31 @@ import type {
 
 type Row = Record<string, unknown>
 
-// The client is created at module scope, so it must never receive empty
-// strings: supabase-js throws "supabaseUrl is required" and the whole app would
-// fail to boot in demo mode. Placeholder credentials keep the object valid and
-// are never contacted because BACKEND_MODE selects the demo backend instead.
+// The client is created lazily. A module-scope createClient() both crashed the
+// published build when no credentials were present and opened a Realtime socket
+// during tests (Node < 22 has no WebSocket), so nothing is constructed until a
+// caller actually needs the network.
 const CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+let cached: SupabaseClient | null = null
 
-export const supabase: SupabaseClient = createClient(
-  CONFIGURED ? SUPABASE_URL : 'https://demo-mode.invalid',
-  CONFIGURED ? SUPABASE_ANON_KEY : 'demo-mode-public-anon-key',
-  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } },
-)
+export function getSupabase(): SupabaseClient {
+  if (!CONFIGURED) {
+    throw new Error('حالت نمایشی: Supabase پیکربندی نشده است. set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY')
+  }
+  cached ??= createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  })
+  return cached
+}
+
+/** Proxy that resolves the real client on first property access. */
+export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, property) {
+    const client = getSupabase()
+    const value: unknown = Reflect.get(client, property)
+    return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(client) : value
+  },
+})
 
 function mapProfile(row: Row): Profile {
   return {

@@ -2,14 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { BACKEND_MODE } from '../config'
 import type { Backend } from '../backend'
 import { DemoBackend } from '../demoBackend'
-import { supabase } from '../supabaseBackend'
+import { getSupabase, supabase } from '../supabaseBackend'
 
 describe('backend selection', () => {
-  it('imports the Supabase module without credentials (no module-scope throw)', () => {
+  it('imports the Supabase module without creating a client (no module-scope throw)', () => {
     // Regression: createClient('', '') threw "supabaseUrl is required" and the
-    // published build rendered an empty page.
+    // published build rendered an empty page; eager creation also opened a
+    // Realtime socket in Node 20 tests.
     expect(supabase).toBeTruthy()
-    expect(typeof supabase.from).toBe('function')
+    expect(() => getSupabase()).toThrow(/حالت نمایشی/)
   })
 
   it('has a backend instance with the full contract surface', () => {
