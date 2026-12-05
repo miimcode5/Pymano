@@ -8,13 +8,13 @@ type Size = 'sm' | 'md' | 'lg' | 'icon';
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-gradient-to-l from-accent to-accent-soft text-[#1B0E07] font-semibold shadow-glow hover:brightness-[1.06] active:brightness-95',
+    'sheen bg-gradient-to-l from-accent to-accent-soft text-[#1B0E07] font-semibold shadow-glow hover:brightness-[1.06] active:brightness-95',
   secondary:
     'bg-elevated text-ink border border-white/10 hover:bg-[#312a25] hover:border-white/[0.14]',
   outline: 'bg-transparent text-ink border border-white/[0.14] hover:bg-white/[0.05]',
   ghost: 'bg-transparent text-ink-secondary hover:text-ink hover:bg-white/[0.05]',
   destructive: 'bg-danger/90 text-white hover:bg-danger border border-danger/40',
-  subtle: 'bg-accent/12 text-accent-soft border border-accent/20 hover:bg-accent/18',
+  subtle: 'sheen bg-accent/12 text-accent-soft border border-accent/20 hover:bg-accent/18',
 };
 
 const sizes: Record<Size, string> = {
@@ -42,7 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex select-none items-center justify-center whitespace-nowrap font-sans transition-all duration-200 disabled:pointer-events-none disabled:opacity-45',
+        'inline-flex select-none items-center justify-center whitespace-nowrap font-sans transition-all duration-200 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45',
         variants[variant],
         sizes[size],
         fullWidth && 'w-full',
@@ -231,9 +231,21 @@ export function Badge({ tone = 'neutral', children, className, dot }: { tone?: T
   );
 }
 
-export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function Card({ className, children, onPointerMove, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('rounded-3xl border border-white/[0.07] bg-card/80 shadow-card', className)} {...props}>
+    <div
+      className={cn(
+        'spotlight lift rounded-3xl border border-white/[0.07] bg-card/80 shadow-card backdrop-blur-[1px]',
+        className,
+      )}
+      onPointerMove={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
+        onPointerMove?.(event);
+      }}
+      {...props}
+    >
       {children}
     </div>
   );

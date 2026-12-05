@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { FilePlus2, FolderOpen, Home, LogOut, ShieldCheck, User } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Brand } from '@/components/brand/Brand';
+import { Aurora, PageTransition } from '@/components/motion';
 import { PixelAvatar } from '@/components/ui/display';
 import { VerificationStatusBadge } from '@/components/ui/display';
 import { useAuth } from '@/context/AuthContext';
@@ -46,9 +47,10 @@ export function AppShell() {
   const identityName = identity?.legal_first_name ? `${identity.legal_first_name} ${identity.legal_last_name}` : displayName;
 
   return (
-    <div className="min-h-dvh bg-bg">
+    <div className="relative min-h-dvh">
+      <Aurora />
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 right-0 z-30 hidden w-[264px] flex-col border-l border-white/[0.06] bg-surface/80 px-4 py-5 backdrop-blur-xl lg:flex">
+      <aside className="fixed inset-y-0 right-0 z-30 hidden w-[264px] flex-col border-l border-white/[0.06] bg-surface/70 px-4 py-5 backdrop-blur-2xl lg:flex">
         <NavLink to="/dashboard" className="mb-7 inline-flex px-2">
           <Brand />
         </NavLink>
@@ -119,12 +121,14 @@ export function AppShell() {
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 lg:pb-12 lg:pr-[296px] lg:pl-8 lg:pt-4">
-        <Outlet />
+      <main className="relative z-10 mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 lg:pb-12 lg:pr-[296px] lg:pl-8 lg:pt-4">
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-surface/95 backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-surface/85 backdrop-blur-2xl lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-4 px-2 pt-1.5 safe-bottom">
           {USER_NAV.map(({ to, label, icon: Icon }) => {
             const active = location.pathname === to || (to !== '/dashboard' && location.pathname.startsWith(to));
