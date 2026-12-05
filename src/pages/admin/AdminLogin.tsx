@@ -8,7 +8,9 @@ import {
   Mail,
   ScanFace,
   ShieldCheck,
+  Smartphone,
   Sparkles,
+  UserRound,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -17,9 +19,10 @@ import { Callout, useToast } from '@/components/ui/feedback';
 import { CopyButton } from '@/components/ui/display';
 import { Badge, Button, Card, Field, Input, Separator } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
-import { adminExists } from '@/lib/api';
+import { adminExists, adminPhoneLogin } from '@/lib/api';
 import { ADMIN_ROLE_LABELS } from '@/lib/constants';
 import { supabase } from '@/lib/supabase';
+import { normalizePhone } from '@/lib/utils';
 
 /** Roles that can open the console, with the pitch shown on the gate. */
 const GATE_ROLES = [
@@ -51,7 +54,9 @@ export default function AdminLogin() {
   const { push } = useToast();
   const { loading, isAdmin, adminRole, session, signIn, signOut } = useAuth();
 
+  const [mode, setMode] = useState<'email' | 'phone'>('phone');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +92,26 @@ export default function AdminLogin() {
       setBlockedAccount(null);
       setBusy(true);
       try {
-        await signIn(email.trim(), password);
+        let loginEmail = email.trim();
+
+        if (mode === 'phone') {
+          const normalized = normalizePhone(phone);
+          if (!normalized) throw new Error('شماره موبایل معتبر نیست. نمونه درست: ۰۹۱۲۱۲۳۴۵۶۷');
+          if (!password) throw new Error('رمز عبور را وارد کنید.');
+
+          const check = await adminPhoneLogin(normalized, password);
+          if (!check.ok) {
+            throw new Error(
+              check.error === 'rate_limited'
+                ? 'تعداد تلاش‌های ناموفق زیاد شده است. ۱۰ دقیقه دیگر دوباره امتحان کنید.'
+                : 'شماره موبایل یا رمز عبور نادرست است. اگر تازه راه‌اندازی کرده‌اید، یک‌بار با ایمیل وارد شوید و از بخش «کاربران و قالب‌ها» شماره ورود خود را ثبت کنید.',
+            );
+          }
+          loginEmail = check.email ?? '';
+          if (!loginEmail) throw new Error('برای این شماره حساب مدیریتی فعالی پیدا نشد.');
+        }
+
+        await signIn(loginEmail, password);
         const { data } = await supabase.auth.getSession();
         const uid = data.session?.user.id;
         if (!uid) throw new Error('ورود ناموفق بود. دوباره تلاش کنید.');
@@ -100,7 +124,7 @@ export default function AdminLogin() {
         if (roleError) throw new Error(roleError.message);
 
         if (!roleRow) {
-          setBlockedAccount(email.trim());
+          setBlockedAccount(loginEmail);
           setError('این حساب وارد شد ولی هیچ نقش مدیریتی ندارد. برای ورود به اتاق فرمان باید نقش داشته باشید.');
           await signOut();
           return;
@@ -118,7 +142,7 @@ export default function AdminLogin() {
         setBusy(false);
       }
     },
-    [email, password, signIn, signOut, navigate, next, push],
+    [mode, email, phone, password, signIn, signOut, navigate, next, push],
   );
 
   return (
@@ -160,7 +184,7 @@ export default function AdminLogin() {
                     </p>
                     <h1 className="font-display text-[20px] font-bold text-ink sm:text-[22px]">اتاق فرمان پیمانو</h1>
                     <p className="mt-1 text-[12px] leading-6 text-ink-muted">
-                      این مسیر فقط برای مدیران است. نشست شما با نقش مدیریتی و گزارش حسابرسی ثبت می‌شود.
+                      با شماره موبایل یا ایمیل سازمانی وارد شوید؛ هر نشست با نقش مدیریتی و گزارش حسابرسی ثبت می‌شود.
                     </p>
                   </div>
                   <div className="hidden shrink-0 sm:block">
@@ -197,22 +221,74 @@ export default function AdminLogin() {
                 )}
 
                 <form onSubmit={submit} className="space-y-4">
-                  <Field label="ایمیل سازمانی" required htmlFor="admin-email">
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
-                      <Input
-                        id="admin-email"
-                        type="email"
-                        dir="ltr"
-                        autoComplete="username"
-                        className="pr-10 text-left"
-                        placeholder="you@peymano.app"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                      />
-                    </div>
-                  </Field>
+                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.07] bg-black/25 p-1">
+                    {([
+                      { key: 'phone' as const, label: 'شماره موبایل', icon: Smartphone },
+                      { key: 'email' as const, label: 'ایمیل', icon: Mail },
+                    ]).map((option) => {
+                      const active = mode === option.key;
+                      return (
+                        <button
+                          key={option.key}
+                          type="button"
+                          onClick={() => {
+                            setMode(option.key);
+                            setError(null);
+                          }}
+                          className={
+                            active
+                              ? 'flex items-center justify-center gap-1.5 rounded-lg bg-accent/[0.14] px-3 py-2 text-[12px] font-medium text-accent-soft shadow-[inset_0_0_0_1px_rgba(255,120,77,0.35)]'
+                              : 'flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[12px] text-ink-muted transition hover:text-ink'
+                          }
+                        >
+                          <option.icon className="size-3.5" />
+                          {option.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {mode === 'phone' ? (
+                    <Field
+                      label="شماره موبایل مدیر"
+                      required
+                      htmlFor="admin-phone"
+                      hint="با ۰۹ یا +98 هر دو قابل ورود است؛ ارقام فارسی هم پذیرفته می‌شود."
+                    >
+                      <div className="relative">
+                        <Smartphone className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+                        <Input
+                          id="admin-phone"
+                          type="tel"
+                          dir="ltr"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          className="pr-10 text-left num"
+                          placeholder="0912 123 4567"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </Field>
+                  ) : (
+                    <Field label="ایمیل سازمانی" required htmlFor="admin-email">
+                      <div className="relative">
+                        <Mail className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+                        <Input
+                          id="admin-email"
+                          type="email"
+                          dir="ltr"
+                          autoComplete="username"
+                          className="pr-10 text-left"
+                          placeholder="you@peymano.app"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          required
+                        />
+                      </div>
+                    </Field>
+                  )}
 
                   <Field label="رمز عبور" required htmlFor="admin-password">
                     <div className="relative">
@@ -236,6 +312,11 @@ export default function AdminLogin() {
                   <Button type="submit" fullWidth size="lg" loading={busy} leftIcon={<Lock className="size-4" />}>
                     ورود به اتاق فرمان
                   </Button>
+
+                  <p className="flex items-start gap-1.5 rounded-lg bg-white/[0.02] px-2.5 py-2 text-[10px] leading-5 text-ink-muted">
+                    <UserRound className="mt-0.5 size-3 shrink-0" />
+                    ورود با شماره موبایل فقط برای مدیرانی فعال است که «شماره ورود» آن‌ها توسط مدیر ارشد ثبت شده باشد.
+                  </p>
 
                   <div className="flex items-center justify-between text-[11px] text-ink-muted">
                     <Link to="/auth?mode=recover" className="transition hover:text-ink">

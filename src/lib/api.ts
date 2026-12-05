@@ -198,6 +198,21 @@ export async function adminExists(): Promise<boolean> {
   return Boolean(data);
 }
 
+/* ---------------------------- admin phone login -------------------------- */
+export async function adminPhoneLogin(phone: string, password: string) {
+  const { data, error } = await supabase.rpc('admin_phone_login', {
+    p_phone: phone,
+    p_password: password,
+  });
+  if (error) throw new Error(error.message);
+  return data as { ok: boolean; error?: 'invalid_credentials' | 'rate_limited'; email?: string; role?: string };
+}
+
+export async function adminSetLoginPhone(userId: string, phone: string) {
+  const { error } = await supabase.rpc('admin_set_login_phone', { p_user_id: userId, p_phone: phone });
+  if (error) throw new Error(error.message);
+}
+
 /* ------------------------------ invitations ----------------------------- */
 export async function createInvitation(input: {
   contractId: string;

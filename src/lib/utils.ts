@@ -161,3 +161,20 @@ export function normalizeFaName(raw: string | null | undefined): string {
 export function declarationText(name: string, referenceCode: string): string {
   return `اینجانب ${name} تأیید می‌کنم که تمامی بندهای قرارداد با کد ${referenceCode} را خوانده‌ام و با آن موافقت می‌کنم.`;
 }
+
+/** Mirrors the SQL helper: returns 98XXXXXXXXXX for a valid Iranian mobile number. */
+export function normalizePhone(raw: string | null | undefined): string | null {
+  const digits = toLatinDigits(raw ?? '').replace(/\D/g, '');
+  if (/^09\d{9}$/.test(digits)) return `98${digits.slice(1)}`;
+  if (/^9\d{9}$/.test(digits)) return `98${digits}`;
+  if (/^989\d{9}$/.test(digits)) return digits;
+  if (/^00989\d{9}$/.test(digits)) return digits.slice(2);
+  return null;
+}
+
+/** Human readable Iranian mobile number: 0912 345 6789 */
+export function prettyPhone(raw: string | null | undefined): string {
+  const normalized = normalizePhone(raw);
+  if (!normalized) return raw?.trim() || '—';
+  return `0${normalized.slice(2)}`;
+}
