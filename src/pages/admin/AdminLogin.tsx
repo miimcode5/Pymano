@@ -58,7 +58,9 @@ export default function AdminLogin() {
   const [noAdminYet, setNoAdminYet] = useState(false);
   const [blockedAccount, setBlockedAccount] = useState<string | null>(null);
 
-  const next = params.get('next') ?? '/admin';
+  const requestedNext = params.get('next');
+  // Only allow in-app admin destinations — never an absolute/external URL.
+  const next = requestedNext && requestedNext.startsWith('/admin') ? requestedNext : null;
 
   useEffect(() => {
     let alive = true;
@@ -70,9 +72,13 @@ export default function AdminLogin() {
     };
   }, []);
 
+  const landingFor = (role: string | null | undefined) =>
+    next ?? (role === 'verification_reviewer' ? '/admin/verifications' : '/admin');
+
   useEffect(() => {
-    if (!loading && isAdmin) navigate(next, { replace: true });
-  }, [loading, isAdmin, navigate, next]);
+    if (!loading && isAdmin) navigate(landingFor(adminRole), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, isAdmin, adminRole, navigate]);
 
   const submit = useCallback(
     async (event: React.FormEvent) => {
@@ -105,7 +111,7 @@ export default function AdminLogin() {
           title: 'دسترسی تأیید شد',
           description: `خوش آمدید — ${ADMIN_ROLE_LABELS[roleRow.role as keyof typeof ADMIN_ROLE_LABELS] ?? 'مدیر پیمانو'}`,
         });
-        navigate(next, { replace: true });
+        navigate(landingFor(roleRow.role as string), { replace: true });
       } catch (err) {
         setError(err instanceof Error ? err.message : 'ورود ناموفق بود.');
       } finally {
