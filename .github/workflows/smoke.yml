@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   smoke:
@@ -21,14 +21,32 @@ jobs:
       - run: npm ci
       - run: npm i --no-save playwright@1.49.1
       - run: npx playwright install --with-deps chromium
-      - name: Wait for the new deployment to be live
-        run: sleep 45
+      - name: Wait for the deployment to settle
+        run: sleep 40
       - name: Smoke test the public URL
+        id: smoke
         run: node tools/smoke.mjs
       - name: Upload screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: live-screenshot
-          path: live-home.png
+          path: |
+            live-home.png
+            live-page.html
+            smoke.log
           if-no-files-found: warn
+      - name: Publish diagnostics to smoke-report branch
+        if: always()
+        run: |
+          mkdir -p report
+          cp smoke.log report/ 2>/dev/null || true
+          cp live-home.png report/ 2>/dev/null || true
+          cp live-page.html report/ 2>/dev/null || true
+          date -u > report/finished-at.txt
+          echo "${{ job.status }}" > report/status.txt
+          cd report
+          git init -q -b smoke-report
+          git add -A
+          git -c user.name="peymano-ci" -c user.email="ci@peymano.local" commit -qm "smoke $(date -u +%FT%TZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:smoke-report
