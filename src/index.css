@@ -446,15 +446,6 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.5;
-}
-@media (max-width: 640px) {
-  .aurora {
-    opacity: 0.42;
-  }
-  .aurora__blob {
-    filter: blur(52px);
-  }
 }
 .aurora__blob {
   position: absolute;
@@ -489,7 +480,7 @@
 .aurora__pointer {
   position: absolute;
   inset: 0;
-  background: radial-gradient(520px circle at var(--px) var(--py), rgba(255, 120, 77, 0.075), transparent 62%);
+  background: radial-gradient(560px circle at var(--px) var(--py), rgba(255, 120, 77, 0.09), transparent 62%);
 }
 .aurora__grain {
   position: absolute;

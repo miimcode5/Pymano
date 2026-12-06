@@ -189,10 +189,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
       <motion.div
         key={pathname}
         className="page-frame"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.22, ease: softEase }}
+        initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
+        transition={{ duration: 0.34, ease: softEase }}
       >
         {children}
       </motion.div>
@@ -365,19 +365,17 @@ export function SparkBars({ data, className }: { data: { label: string; value: n
   const max = Math.max(1, ...data.map((d) => d.value));
 
   return (
-    <div className={cn('flex gap-1.5', className)}>
+    <div className={cn('flex items-end gap-1.5', className)}>
       {data.map((point, index) => (
         <div key={`${point.label}-${index}`} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-          <div className="flex w-full flex-1 items-end">
-            <motion.div
-              className="w-full rounded-t-md bg-gradient-to-t from-accent/20 to-accent-soft/90"
-              style={{ height: `${Math.max(6, (point.value / max) * 100)}%`, transformOrigin: 'bottom' }}
-              initial={reduce ? undefined : { scaleY: 0, opacity: 0 }}
-              whileInView={{ scaleY: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.55, ease: softEase, delay: 0.05 * index }}
-            />
-          </div>
+          <motion.div
+            className="w-full rounded-t-md bg-gradient-to-t from-accent/20 to-accent-soft/90"
+            style={{ height: `${Math.max(8, (point.value / max) * 100)}%`, transformOrigin: 'bottom' }}
+            initial={reduce ? undefined : { scaleY: 0, opacity: 0 }}
+            whileInView={{ scaleY: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, ease: softEase, delay: 0.06 * index }}
+          />
           <span className="text-[9px] text-ink-muted">{point.label}</span>
         </div>
       ))}
@@ -402,7 +400,7 @@ export function RouteProgress() {
         initial={{ scaleX: 0, opacity: 1 }}
         animate={{ scaleX: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.4, ease: softEase }}
+        transition={{ duration: 0.6, ease: softEase }}
       />
     </AnimatePresence>
   );

@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Info, TriangleAlert, X, XCircle } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { cn, randomId } from '@/lib/utils';
 import { Button } from './primitives';
 
@@ -110,7 +109,7 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  const content = (
+  return (
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
@@ -147,10 +146,6 @@ export function Modal({
       )}
     </AnimatePresence>
   );
-
-  // Rendering into <body> keeps `position: fixed` honest: page transitions and
-  // card lifts create transform/filter ancestors that would otherwise trap it.
-  return typeof document === 'undefined' ? content : createPortal(content, document.body);
 }
 
 export function ConfirmDialog({

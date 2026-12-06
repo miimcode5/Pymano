@@ -114,25 +114,19 @@ export default function Landing() {
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <Stagger className="relative z-10" amount={0.1}>
               <StaggerItem>
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-ink-secondary">
-                  <LogoMark size={16} />
-                  قرارداد حرفه‌ای، بدون کاغذبازی
-                </div>
-              </StaggerItem>
-              <StaggerItem>
-                <h1 className="font-display text-[32px] font-black leading-[1.35] text-ink md:text-[46px] md:leading-[1.3]">
-                  قراردادت را حرفه‌ای بساز،
-                  <br />
-                  <span className="text-gradient">با احراز هویت واقعی امضا کن.</span>
-                </h1>
-              </StaggerItem>
-              <StaggerItem>
-                <p className="mt-5 max-w-xl text-[14px] leading-8 text-ink-secondary md:text-[15px]">
-                  پیمانو مسیر ساخت قرارداد دوطرفه را ساده می‌کند: قالب آماده، شش گام روشن، احراز هویت انسانی،
-                  تأیید نسخه یکسان توسط هر دو طرف و دریافت سند PDF و DOCX.
-                </p>
-              </StaggerItem>
-              <StaggerItem>
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-2xstext-[11px] text-ink-secondary">
+                <LogoMark size={16} />
+                قرارداد حرفه‌ای، بدون کاغذبازی
+              </div>
+              <h1 className="font-display text-[32px] font-black leading-[1.35] text-ink md:text-[46px] md:leading-[1.3]">
+                قراردادت را حرفه‌ای بساز،
+                <br />
+                <span className="text-gradient">با احراز هویت واقعی امضا کن.</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-[14px] leading-8 text-ink-secondary md:text-[15px]">
+                پیمانو مسیر ساخت قرارداد دوطرفه را ساده می‌کند: قالب آماده، شش گام روشن، احراز هویت انسانی،
+                تأیید نسخه یکسان توسط هر دو طرف و دریافت سند PDF و DOCX.
+              </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link to={session ? '/contracts/new' : '/auth?mode=register'}>
                   <Button size="lg" leftIcon={<Sparkles className="size-[18px]" />}>
