@@ -127,13 +127,8 @@ export function EmptyState({
 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'py-8' : 'py-14')}>
-      <div className="relative mb-5 flex size-16 items-center justify-center">
-        <span className="absolute inset-0 rounded-full bg-accent/10 blur-xl" aria-hidden />
-        <span className="absolute inset-0 rounded-full border border-white/[0.07]" aria-hidden />
-        <span className="absolute -inset-2 rounded-full border border-white/[0.04]" aria-hidden />
-        <span className="relative flex size-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.04] backdrop-blur">
-          <Icon className="size-5 text-accent-soft" />
-        </span>
+      <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.03]">
+        <Icon className="size-6 text-ink-muted" />
       </div>
       <p className="font-display text-base font-bold text-ink">{title}</p>
       {description && <p className="mt-1.5 max-w-sm text-[13px] leading-6 text-ink-muted">{description}</p>}
@@ -213,15 +208,11 @@ export function PageHeader({
 }) {
   return (
     <div className={cn('mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div>
         {eyebrow && <p className="mb-1 text-2xs font-medium tracking-wide text-accent-soft">{eyebrow}</p>}
         <h1 className="font-display text-[22px] font-bold leading-tight text-ink sm:text-2xl">{title}</h1>
         {description && <p className="mt-1.5 max-w-2xl text-[13px] leading-6 text-ink-secondary">{description}</p>}
-      </motion.div>
+      </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );

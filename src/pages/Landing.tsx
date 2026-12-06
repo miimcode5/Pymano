@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Brand, LogoMark } from '@/components/brand/Brand';
-import { Aurora, Reveal, Stagger, StaggerItem, Tilt } from '@/components/motion';
 import { Badge, Button } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { TEMPLATE_SEEDS } from '@/lib/constants';
@@ -74,8 +73,7 @@ export default function Landing() {
   const { session } = useAuth();
 
   return (
-    <div className="relative min-h-dvh">
-      <Aurora />
+    <div className="min-h-dvh bg-bg">
       <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-bg/80 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-4">
           <Brand />
@@ -112,27 +110,20 @@ export default function Landing() {
         <div className="grid-lines absolute inset-0" />
         <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-            <Stagger className="relative z-10" amount={0.1}>
-              <StaggerItem>
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-ink-secondary">
-                  <LogoMark size={16} />
-                  قرارداد حرفه‌ای، بدون کاغذبازی
-                </div>
-              </StaggerItem>
-              <StaggerItem>
-                <h1 className="font-display text-[32px] font-black leading-[1.35] text-ink md:text-[46px] md:leading-[1.3]">
-                  قراردادت را حرفه‌ای بساز،
-                  <br />
-                  <span className="text-gradient">با احراز هویت واقعی امضا کن.</span>
-                </h1>
-              </StaggerItem>
-              <StaggerItem>
-                <p className="mt-5 max-w-xl text-[14px] leading-8 text-ink-secondary md:text-[15px]">
-                  پیمانو مسیر ساخت قرارداد دوطرفه را ساده می‌کند: قالب آماده، شش گام روشن، احراز هویت انسانی،
-                  تأیید نسخه یکسان توسط هر دو طرف و دریافت سند PDF و DOCX.
-                </p>
-              </StaggerItem>
-              <StaggerItem>
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-2xstext-[11px] text-ink-secondary">
+                <LogoMark size={16} />
+                قرارداد حرفه‌ای، بدون کاغذبازی
+              </div>
+              <h1 className="font-display text-[32px] font-black leading-[1.35] text-ink md:text-[46px] md:leading-[1.3]">
+                قراردادت را حرفه‌ای بساز،
+                <br />
+                <span className="text-gradient">با احراز هویت واقعی امضا کن.</span>
+              </h1>
+              <p className="mt-5 max-w-xl text-[14px] leading-8 text-ink-secondary md:text-[15px]">
+                پیمانو مسیر ساخت قرارداد دوطرفه را ساده می‌کند: قالب آماده، شش گام روشن، احراز هویت انسانی،
+                تأیید نسخه یکسان توسط هر دو طرف و دریافت سند PDF و DOCX.
+              </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link to={session ? '/contracts/new' : '/auth?mode=register'}>
                   <Button size="lg" leftIcon={<Sparkles className="size-[18px]" />}>
@@ -145,9 +136,6 @@ export default function Landing() {
                   </Button>
                 </a>
               </div>
-              </StaggerItem>
-
-              <StaggerItem>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-ink-muted">
                 {['۶ گام ساده', 'خروجی PDF و DOCX', 'نسخه غیرقابل تغییر', 'پشتیبانی از فونت‌های لحظه و کلمه'].map((t) => (
                   <span key={t} className="inline-flex items-center gap-1.5">
@@ -155,16 +143,14 @@ export default function Landing() {
                   </span>
                 ))}
               </div>
-              </StaggerItem>
-            </Stagger>
+            </motion.div>
 
             {/* Document mockup */}
-            <Tilt max={7} className="relative z-10 mx-auto w-full max-w-md">
             <motion.div
-              initial={{ opacity: 0, y: 26, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full"
+              initial={{ opacity: 0, y: 24, rotate: -1 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="relative mx-auto w-full max-w-md"
             >
               <div className="absolute -inset-6 rounded-[42px] bg-accent/10 blur-3xl" />
               <div className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-card/90 p-5 shadow-2xl">
@@ -216,22 +202,19 @@ export default function Landing() {
                 </div>
               </div>
             </motion.div>
-            </Tilt>
           </div>
         </div>
       </section>
 
       {/* Features */}
       <section id="features" className="mx-auto max-w-6xl px-4 py-16">
-        <Reveal className="mb-10 max-w-2xl">
-          <div>
+        <div className="mb-10 max-w-2xl">
           <p className="mb-2 text-2xs font-medium text-accent-soft">امکانات پیمانو</p>
           <h2 className="font-display text-2xl font-bold text-ink md:text-3xl">هرچی برای یک قرارداد مطمئن لازم داری، در یک جا</h2>
           <p className="mt-3 text-[13px] leading-7 text-ink-secondary">
             بدون ابزارهای پراکنده، بدون فایل‌های گم‌شده. یک مسیر روشن از ایده تا سند نهایی.
           </p>
-          </div>
-        </Reveal>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f, i) => (
             <motion.div
@@ -240,7 +223,7 @@ export default function Landing() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.35, delay: i * 0.05 }}
-              className="spotlight lift rounded-3xl border border-white/[0.07] bg-card/70 p-5 hover:border-white/[0.14] hover:bg-card"
+              className="rounded-3xl border border-white/[0.07] bg-card/70 p-5 transition hover:border-white/[0.14] hover:bg-card"
             >
               <span className="mb-4 flex size-10 items-center justify-center rounded-2xl bg-accent/12 text-accent-soft">
                 <f.icon className="size-5" />
@@ -271,7 +254,7 @@ export default function Landing() {
               return (
                 <div
                   key={tpl.slug}
-                  className="lift group flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-card/60 p-4 hover:border-accent/25 hover:bg-card"
+                  className="group flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-card/60 p-4 transition hover:border-accent/25 hover:bg-card"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-ink-secondary transition group-hover:bg-accent/12 group-hover:text-accent-soft">
                     <Icon className="size-4" />

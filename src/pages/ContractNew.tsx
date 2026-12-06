@@ -77,7 +77,6 @@ export default function ContractNew() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [maxStep, setMaxStep] = useState(0);
-  const [direction, setDirection] = useState(1);
   const firstRender = useRef(true);
 
   const legalName = identity ? `${identity.legal_first_name} ${identity.legal_last_name}`.trim() : displayName;
@@ -217,7 +216,6 @@ export default function ContractNew() {
       return;
     }
     setError(null);
-    setDirection(target >= step ? 1 : -1);
     setStep(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -297,14 +295,6 @@ export default function ContractNew() {
       {contractId && (
         <div className="mb-5 rounded-2xl border border-white/[0.07] bg-surface/60 p-2">
           <Stepper steps={STEPS} current={step} maxReached={maxStep} onSelect={(i) => i < step && go(i)} />
-          <div className="mt-1.5 h-[3px] overflow-hidden rounded-full bg-white/[0.06]">
-            <motion.div
-              className="h-full rounded-full bg-gradient-to-l from-accent to-accent-soft"
-              initial={false}
-              animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            />
-          </div>
         </div>
       )}
 
@@ -314,15 +304,8 @@ export default function ContractNew() {
         </Callout>
       )}
 
-      <AnimatePresence mode="wait" custom={direction}>
-        <motion.div
-          key={step}
-          custom={direction}
-          initial={{ opacity: 0, x: direction > 0 ? -30 : 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: direction > 0 ? 22 : -22 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        >
+      <AnimatePresence mode="wait">
+        <motion.div key={step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }}>
           {/* STEP 0 — template */}
           {step === 0 && (
             <Card className="p-5 md:p-6">

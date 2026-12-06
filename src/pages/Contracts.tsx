@@ -2,7 +2,6 @@ import { FilePlus2, FileText, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ContractDocument } from '@/components/contract/ContractDocument';
-import { Stagger, StaggerItem } from '@/components/motion';
 import { ContractStatusBadge, EmptyState, PageHeader, Tabs } from '@/components/ui/display';
 import { Modal } from '@/components/ui/feedback';
 import { Button, Card, Input } from '@/components/ui/primitives';
@@ -140,10 +139,9 @@ export default function Contracts() {
           />
         </Card>
       ) : (
-        <Stagger className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2">
           {filtered.map((c) => (
-            <StaggerItem key={c.id} className="h-full">
-            <Card className="group flex h-full flex-col justify-between p-4 hover:border-white/[0.13]">
+            <Card key={c.id} className="group flex flex-col justify-between p-4 transition hover:border-white/[0.13]">
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -172,9 +170,8 @@ export default function Contracts() {
                 </Button>
               </div>
             </Card>
-            </StaggerItem>
           ))}
-        </Stagger>
+        </div>
       )}
 
       <Modal
