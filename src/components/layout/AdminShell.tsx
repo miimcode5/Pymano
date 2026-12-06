@@ -1,7 +1,7 @@
 import { BarChart3, BellRing, FileSignature, LogOut, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Brand } from '@/components/brand/Brand';
-import { Aurora, PageTransition } from '@/components/motion';
+import { Aurora, PageTransition, RouteProgress } from '@/components/motion';
 import { PixelAvatar } from '@/components/ui/display';
 import { Badge } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
@@ -24,6 +24,7 @@ export function AdminShell() {
   return (
     <div className="relative min-h-dvh">
       <Aurora />
+      <RouteProgress />
       <aside className="fixed inset-y-0 right-0 z-30 hidden w-[272px] flex-col border-l border-white/[0.06] bg-surface/70 px-4 py-5 backdrop-blur-2xl lg:flex">
         <div className="mb-6 flex items-center justify-between px-2">
           <Brand />
