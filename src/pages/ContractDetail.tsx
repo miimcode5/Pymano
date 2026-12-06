@@ -21,7 +21,6 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ContractDocument } from '@/components/contract/ContractDocument';
-import { DualProgress, Stamp } from '@/components/motion';
 import { Callout, ConfirmDialog, Modal, useToast } from '@/components/ui/feedback';
 import { ContractStatusBadge, CopyButton, EmptyState, PageHeader, PixelAvatar, Tabs, VerificationStatusBadge } from '@/components/ui/display';
 import { Badge, Button, Card, Checkbox, Field, Input, Separator, Spinner } from '@/components/ui/primitives';
@@ -316,22 +315,9 @@ export default function ContractDetail() {
 
       {tab === 'overview' && (
         <div className="space-y-4">
-          <Card className="p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-2xs text-ink-muted">وضعیت تأیید نسخه {faNum(currentVersion?.version ?? contract.current_version)}</p>
-              <Badge tone={bothSigned ? 'success' : 'neutral'}>
-                {faNum(signatures.filter((s) => s.contract_version_id === currentVersion?.id).length)} از ۲
-              </Badge>
-            </div>
-            <DualProgress
-              first={signatures.some((s) => s.contract_version_id === currentVersion?.id && s.party_role === 'first_party')}
-              second={signatures.some((s) => s.contract_version_id === currentVersion?.id && s.party_role === 'second_party')}
-            />
-          </Card>
           {/* Status banner */}
           {contract.status === 'completed' ? (
-            <div className="relative overflow-hidden rounded-3xl border border-ok/25 bg-ok/[0.06] p-5">
-              <Stamp className="absolute left-4 top-4 hidden sm:block" />
+            <div className="rounded-3xl border border-ok/25 bg-ok/[0.06] p-5">
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-ok" />
                 <div>
@@ -536,13 +522,6 @@ export default function ContractDetail() {
                 {faNum(signatures.filter((s) => s.contract_version_id === currentVersion?.id).length)} از ۲
               </Badge>
             </div>
-            {signatures.length > 0 && (
-              <DualProgress
-                className="mb-3"
-                first={signatures.some((s) => s.contract_version_id === currentVersion?.id && s.party_role === 'first_party')}
-                second={signatures.some((s) => s.contract_version_id === currentVersion?.id && s.party_role === 'second_party')}
-              />
-            )}
             {signatures.length === 0 ? (
               <EmptyState icon={FileSignature} title="هنوز تأییدی ثبت نشده" description="پس از احراز هویت هر دو طرف، امکان تأیید نسخه نهایی فعال می‌شود." compact />
             ) : (

@@ -1,4 +1,4 @@
-import { NumberTicker, Reveal, SparkBars, StatRing } from '@/components/motion';
+import { Reveal } from '@/components/motion';
 import { motion } from 'framer-motion';
 import { ArrowLeft, FilePlus2, FileText, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -78,27 +78,6 @@ export default function Dashboard() {
   }, [profile, status, statusConf.hint, contracts]);
 
   const greeting = timeGreeting();
-
-  const verificationPercent =
-    status === 'approved'
-      ? 100
-      : status === 'under_review' || status === 'submitted'
-        ? 62
-        : status === 'resubmission_required' || status === 'rejected'
-          ? 40
-          : 14;
-
-  const weekActivity = (() => {
-    const labels = ['ی', 'د', 'س', 'چ', 'پ', 'ج', 'ش'];
-    const today = new Date();
-    return Array.from({ length: 7 }, (_, index) => {
-      const day = new Date(today);
-      day.setDate(today.getDate() - (6 - index));
-      const key = day.toDateString();
-      const value = notifications.filter((n) => new Date(n.created_at).toDateString() === key).length;
-      return { label: labels[day.getDay()], value };
-    });
-  })();
 
   return (
     <div className="space-y-5">
@@ -233,31 +212,16 @@ export default function Dashboard() {
         <div className="space-y-4">
           <Reveal delay={0.05}>
           <Card className="p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-[14px] font-bold text-ink">وضعیت احراز هویت</h2>
-                  <VerificationStatusBadge status={status} />
-                </div>
-                <p className="mt-2 text-[12px] leading-6 text-ink-secondary">{statusConf.hint}</p>
-              </div>
-              <StatRing value={verificationPercent} size={86} thickness={7}>
-                <NumberTicker value={verificationPercent} className="font-display text-[15px] font-bold text-ink" suffix="٪" />
-                <span className="mt-0.5 text-[9px] text-ink-muted">تکمیل</span>
-              </StatRing>
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[14px] font-bold text-ink">وضعیت احراز هویت</h2>
+              <VerificationStatusBadge status={status} />
             </div>
+            <p className="mt-2 text-[12px] leading-6 text-ink-secondary">{statusConf.hint}</p>
             <Separator className="my-3" />
-            <div className="grid grid-cols-3 gap-2 text-center">
-              {[
-                { label: 'فعال', value: active.length },
-                { label: 'تکمیل‌شده', value: completed.length },
-                { label: 'خوانده‌نشده', value: notifications.filter((n) => !n.read_at).length },
-              ].map((item) => (
-                <div key={item.label} className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-2 py-2">
-                  <NumberTicker value={item.value} className="block font-display text-[16px] font-bold text-ink" />
-                  <span className="mt-0.5 block text-[9px] text-ink-muted">{item.label}</span>
-                </div>
-              ))}
+            <div className="space-y-2 text-2xs">
+              <Row label="تعداد قرارداد فعال" value={faNum(active.length)} />
+              <Row label="قرارداد تکمیل‌شده" value={faNum(completed.length)} />
+              <Row label="اعلان خوانده‌نشده" value={faNum(notifications.filter((n) => !n.read_at).length)} />
             </div>
             {status !== 'approved' && (
               <Link to="/verification" className="mt-3 block">
@@ -290,17 +254,7 @@ export default function Dashboard() {
           </Card>
           </Reveal>
 
-          <Reveal delay={0.16}>
-          <Card className="p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-display text-[14px] font-bold text-ink">فعالیت هفت روز گذشته</h2>
-              <span className="text-[10px] text-ink-muted">رویدادها</span>
-            </div>
-            <SparkBars data={weekActivity} className="h-24" />
-          </Card>
-          </Reveal>
-
-          <Reveal delay={0.22}>
+          <Reveal delay={0.18}>
           <Card className="overflow-hidden">
             <div className="relative p-4">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-accent/10 to-transparent" />

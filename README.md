@@ -176,7 +176,7 @@ supabase/migrations/
 
 ## ۵٫۴. لایهٔ حرکت و عمق (Motion)
 
-- `src/components/motion/index.tsx`: `Reveal`, `Stagger/StaggerItem`, `Aurora`, `Tilt`, `PageTransition`, `NumberTicker`, `Stamp` (مهر تأیید)، `DualProgress` (پیشرفت تأیید دو طرف)، `StatRing` (حلقهٔ آماری)، `SparkBars` (نمودار میله‌ای)، `RouteProgress` (خط پیشرفت ناوبری).
+- `src/components/motion/index.tsx`: `Reveal`, `Stagger/StaggerItem`, `Aurora`, `Tilt`, `PageTransition`, `NumberTicker`.
 - `src/index.css`: میدان اورورا (سه هالهٔ نرم آرام‌گرد + نویز فیلم + هالهٔ دنبال‌کنندهٔ نشانگر)، سطح «اسپات‌لایت» کارت‌ها، بالابر کارت‌ها، درخشش دکمه‌ها، اسکرول‌بار و انتخاب متن برندشده.
 - قاعده‌ها: فقط `transform`/`opacity` (سازگار با GPU)، یک منحنی ایز مشترک، و خاموش‌شدن خودکار همهٔ افکت‌ها با `prefers-reduced-motion`.
 - مسیرها با `PageTransition` (محو + لغزش ملایم + بلور کوتاه) جابه‌جا می‌شوند؛ پوستهٔ کاربر و پنل مدیر هر دو همین لایه را دارند.

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { FilePlus2, FolderOpen, Home, LogOut, ShieldCheck, User } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Brand } from '@/components/brand/Brand';
-import { Aurora, PageTransition, RouteProgress } from '@/components/motion';
+import { Aurora, PageTransition } from '@/components/motion';
 import { PixelAvatar } from '@/components/ui/display';
 import { VerificationStatusBadge } from '@/components/ui/display';
 import { useAuth } from '@/context/AuthContext';
@@ -49,7 +49,6 @@ export function AppShell() {
   return (
     <div className="relative min-h-dvh">
       <Aurora />
-      <RouteProgress />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 right-0 z-30 hidden w-[264px] flex-col border-l border-white/[0.06] bg-surface/70 px-4 py-5 backdrop-blur-2xl lg:flex">
         <NavLink to="/dashboard" className="mb-7 inline-flex px-2">
