@@ -1,7 +1,6 @@
 import { BarChart3, BellRing, FileSignature, LogOut, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Brand } from '@/components/brand/Brand';
-import { Aurora, PageTransition } from '@/components/motion';
 import { PixelAvatar } from '@/components/ui/display';
 import { Badge } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
@@ -22,9 +21,8 @@ export function AdminShell() {
   const { profile, user, adminRole, displayName, signOut } = useAuth();
 
   return (
-    <div className="relative min-h-dvh">
-      <Aurora />
-      <aside className="fixed inset-y-0 right-0 z-30 hidden w-[272px] flex-col border-l border-white/[0.06] bg-surface/70 px-4 py-5 backdrop-blur-2xl lg:flex">
+    <div className="min-h-dvh bg-bg">
+      <aside className="fixed inset-y-0 right-0 z-30 hidden w-[272px] flex-col border-l border-white/[0.06] bg-surface/85 px-4 py-5 backdrop-blur-xl lg:flex">
         <div className="mb-6 flex items-center justify-between px-2">
           <Brand />
         </div>
@@ -78,7 +76,7 @@ export function AdminShell() {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-bg/80 px-4 py-3 backdrop-blur-2xl lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-bg/90 px-4 py-3 backdrop-blur-xl lg:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Brand size="sm" showWordmark={false} />
@@ -120,10 +118,8 @@ export function AdminShell() {
         <NotificationBell />
       </div>
 
-      <main className="relative z-10 mx-auto w-full max-w-[1320px] px-4 pb-24 pt-4 lg:pb-12 lg:pr-[304px] lg:pl-8">
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
+      <main className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-4 lg:pb-12 lg:pr-[304px] lg:pl-8">
+        <Outlet />
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-white/[0.07] bg-surface/95 pt-1.5 backdrop-blur-xl safe-bottom lg:hidden">

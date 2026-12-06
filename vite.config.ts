@@ -28,7 +28,5 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    // The sandbox preview proxy serves the dev server from a *.e2b.app host.
-    allowedHosts: true,
   },
 });

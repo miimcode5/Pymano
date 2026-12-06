@@ -1,4 +1,3 @@
-import { Reveal } from '@/components/motion';
 import { motion } from 'framer-motion';
 import { ArrowLeft, FilePlus2, FileText, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -132,7 +131,7 @@ export default function Dashboard() {
                   <Link
                     key={a.title}
                     to={a.to}
-                    className="spotlight lift group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-card/70 p-3.5 hover:border-white/[0.14] hover:bg-card"
+                    className="group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-card/70 p-3.5 transition hover:border-white/[0.14] hover:bg-card"
                   >
                     <span
                       className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
@@ -189,7 +188,7 @@ export default function Dashboard() {
                   <Link
                     key={c.id}
                     to={`/contracts/${c.id}`}
-                    className="spotlight lift group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-card/70 p-3.5 hover:border-white/[0.14] hover:bg-card"
+                    className="group flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-card/70 p-3.5 transition hover:border-white/[0.14] hover:bg-card"
                   >
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-ink-secondary">
                       <FileText className="size-4" />
@@ -210,7 +209,6 @@ export default function Dashboard() {
 
         {/* Side column */}
         <div className="space-y-4">
-          <Reveal delay={0.05}>
           <Card className="p-4">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-[14px] font-bold text-ink">وضعیت احراز هویت</h2>
@@ -231,9 +229,7 @@ export default function Dashboard() {
               </Link>
             )}
           </Card>
-          </Reveal>
 
-          <Reveal delay={0.12}>
           <Card className="p-4">
             <h2 className="mb-3 font-display text-[14px] font-bold text-ink">آخرین رویدادها</h2>
             {notifications.length === 0 ? (
@@ -252,9 +248,7 @@ export default function Dashboard() {
               </ul>
             )}
           </Card>
-          </Reveal>
 
-          <Reveal delay={0.18}>
           <Card className="overflow-hidden">
             <div className="relative p-4">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-accent/10 to-transparent" />
@@ -269,7 +263,6 @@ export default function Dashboard() {
               </div>
             </div>
           </Card>
-          </Reveal>
         </div>
       </div>
 
