@@ -302,7 +302,7 @@ export default function ContractNew() {
               className="h-full rounded-full bg-gradient-to-l from-accent to-accent-soft"
               initial={false}
               animate={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             />
           </div>
         </div>
@@ -318,10 +318,10 @@ export default function ContractNew() {
         <motion.div
           key={step}
           custom={direction}
-          initial={{ opacity: 0, x: direction > 0 ? -34 : 34, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, x: direction > 0 ? 26 : -26, filter: 'blur(4px)' }}
-          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, x: direction > 0 ? -30 : 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: direction > 0 ? 22 : -22 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* STEP 0 — template */}
           {step === 0 && (
